@@ -4,6 +4,7 @@ import { CheckCircle2, KeyRound, Mail, ShieldCheck, Smartphone, UsersRound } fro
 import { setCurrentUser } from '../utils/storage.js';
 import { apiConfirmPhoneVerification, apiRegister, apiStartPhoneVerification } from '../utils/api.js';
 import { cleanText, firstError, validateEmail, validatePassword, validatePhone, validateRequired } from '../utils/validation.js';
+import AppToast from '../components/AppToast.jsx';
 
 const recaptchaSiteKey = import.meta.env.VITE_GOOGLE_RECAPTCHA_SITE_KEY || '';
 
@@ -12,6 +13,7 @@ export default function Register() {
   const [params] = useSearchParams();
   const [saved, setSaved] = useState(false);
   const [successToast, setSuccessToast] = useState(null);
+  const [toast, setToast] = useState(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [phoneVerification, setPhoneVerification] = useState({ phone: '', code: '', sent: false, devCode: '', verified: false });
@@ -19,6 +21,14 @@ export default function Register() {
   const recaptchaRef = useRef(null);
   const redirectTimerRef = useRef(null);
   const selectedProgram = params.get('program') || 'General membership';
+
+  useEffect(() => {
+    if (error) setToast({ type: 'error', title: 'Check your registration', message: error });
+  }, [error]);
+
+  useEffect(() => {
+    if (notice) setToast({ type: 'success', title: 'Registration update', message: notice });
+  }, [notice]);
 
   useEffect(() => {
     if (!recaptchaSiteKey || !recaptchaRef.current) return undefined;
@@ -168,6 +178,7 @@ export default function Register() {
 
   return (
     <main className="account-page register-page">
+      <AppToast toast={toast} onClose={() => setToast(null)} />
       {successToast && (
         <div className="account-registration-toast" role="status" aria-live="polite">
           <CheckCircle2 size={24} aria-hidden="true" />
@@ -234,25 +245,25 @@ export default function Register() {
             <div className="form-two">
               <label>
                 <span className="field-title">First name <b>*</b></span>
-                <input name="firstName" type="text" autoComplete="given-name" minLength="2" maxLength="40" required />
+                <input name="firstName" type="text" autoComplete="given-name" minLength="2" maxLength="40" placeholder="e.g. Ganesh" required />
               </label>
               <label>
                 <span className="field-title">Last name <b>*</b></span>
-                <input name="lastName" type="text" autoComplete="family-name" minLength="2" maxLength="40" required />
+                <input name="lastName" type="text" autoComplete="family-name" minLength="2" maxLength="40" placeholder="e.g. Shetty" required />
               </label>
             </div>
             <label>
               <span className="field-title">Email <b>*</b></span>
-              <input name="email" type="email" autoComplete="email" required />
+              <input name="email" type="email" autoComplete="email" placeholder="you@example.com" required />
             </label>
             <div className="form-two">
               <label>
                 <span className="field-title">Password <b>*</b></span>
-                <input name="password" type="password" autoComplete="new-password" minLength="6" required />
+                <input name="password" type="password" autoComplete="new-password" minLength="6" placeholder="At least 6 characters" required />
               </label>
               <label>
                 <span className="field-title">Confirm password <b>*</b></span>
-                <input name="confirmPassword" type="password" autoComplete="new-password" minLength="6" required />
+                <input name="confirmPassword" type="password" autoComplete="new-password" minLength="6" placeholder="Repeat your password" required />
               </label>
             </div>
             <label>

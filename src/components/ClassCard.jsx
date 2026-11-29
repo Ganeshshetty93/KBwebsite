@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, CheckCircle2, Clock, Loader2, MapPin, UserRound, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, Clock, Languages, Loader2, MapPin, Music2, Palette, UserRound, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { getCurrentUser, readJson, writeJson } from '../utils/storage.js';
@@ -32,6 +32,18 @@ function getFeeAmount(item) {
   const value = item.fee ?? item.registrationFee ?? item.price ?? item.donationAmount;
   const parsed = Number(String(value || '').replace(/[^\d.]/g, ''));
   return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function getDateBadge(value) {
+  const match = String(value || '').match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})/i);
+  return match ? { month: match[1].slice(0, 3), day: match[2] } : { month: 'Open', day: 'Now' };
+}
+
+function CategoryIcon({ category }) {
+  const value = String(category || '').toLowerCase();
+  if (value.includes('music')) return <Music2 size={16} />;
+  if (value.includes('art')) return <Palette size={16} />;
+  return <Languages size={16} />;
 }
 
 function fullName(...parts) {
@@ -104,6 +116,7 @@ export default function ClassCard({ item, registerSignal = 0 }) {
   const registerUrl = `/register?program=${encodeURIComponent(item.title)}`;
   const feeText = getFeeText(item);
   const feeAmount = getFeeAmount(item);
+  const dateBadge = getDateBadge(item.date);
   const user = getCurrentUser();
   const memberOptions = buildMemberOptions(user);
 
@@ -272,29 +285,24 @@ export default function ClassCard({ item, registerSignal = 0 }) {
       <article className="class-card">
         <div className="class-card-media">
           <img className="card-photo" src={classImage} alt={`${item.title} class`} />
-          <div className="class-card-media-copy">
-            <span>{item.category || 'Language'}</span>
-            <h3>{item.title}</h3>
+          <span className="class-category-badge"><CategoryIcon category={item.category} /> {item.category || 'Language'}</span>
+          <span className="class-date-badge"><CalendarDays size={17} /><b>{dateBadge.month}</b><strong>{dateBadge.day}</strong></span>
+        </div>
+        <div className="class-card-body">
+          <h3>{item.title}</h3>
+          <p>{item.focus || `${item.title} classes for Kannada Bharati families and community learners.`}</p>
+          <ul className="icon-list">
+            <li><Clock size={17} /> {item.time || item.date || 'Schedule to be announced'}</li>
+            <li><MapPin size={17} /> {item.location || 'Virtual Google Classroom'}</li>
+          </ul>
+          <div className="class-card-actions">
+            <button className="button secondary-dark" type="button" onClick={() => setShowDetails(true)}>
+              {tr('Details')} <ArrowRight size={16} />
+            </button>
+            <button className="button compact" type="button" onClick={openMemberRegistration}>
+              {tr('Register')} <ArrowRight size={16} />
+            </button>
           </div>
-        </div>
-        <div className="card-topline">
-          <span className="pill">{item.category || 'Language'}</span>
-          <span>{item.status || item.fee}</span>
-        </div>
-        <p>{item.focus || `${item.title} classes for Kannada Bharati families and community learners.`}</p>
-        <ul className="icon-list">
-          <li><CalendarDays size={17} /> {item.date || 'Sep 13, 2026 - Jun 20, 2027'}</li>
-          <li><Clock size={17} /> {item.time}</li>
-          <li><UserRound size={17} /> {item.age}</li>
-          <li><MapPin size={17} /> {item.location || 'Virtual Google Classroom'}</li>
-        </ul>
-        <div className="class-card-actions">
-          <button className="button secondary-dark" type="button" onClick={() => setShowDetails(true)}>
-            {tr('Details')}
-          </button>
-          <button className="button compact" type="button" onClick={openMemberRegistration}>
-            {tr('Register')}
-          </button>
         </div>
       </article>
 

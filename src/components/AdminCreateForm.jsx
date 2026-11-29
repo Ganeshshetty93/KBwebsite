@@ -3,6 +3,7 @@ import { appendAdminRecordAsync, readJson } from '../utils/storage.js';
 import { apiUploadFile } from '../utils/api.js';
 import DatePicker from './DatePicker.jsx';
 import ModalTitle from './ModalTitle.jsx';
+import AppToast from './AppToast.jsx';
 import {
   cleanText,
   firstError,
@@ -73,6 +74,7 @@ export default function AdminCreateForm({ type, onCreated }) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [toast, setToast] = useState(null);
   const [eventTypes, setEventTypes] = useState(() => readJson('kb-event-types', defaultEventTypes));
   const [recurrences, setRecurrences] = useState(() => readJson('kb-recurrence-options', defaultRecurrences));
   const [priceRows, setPriceRows] = useState([{ label: 'Adult', price: '25' }, { label: 'Child', price: '10' }]);
@@ -108,6 +110,7 @@ export default function AdminCreateForm({ type, onCreated }) {
     if (photoError) {
       setSaving(false);
       setError(photoError);
+      setToast({ type: 'error', title: 'Check the image', message: photoError });
       return;
     }
 
@@ -190,24 +193,28 @@ export default function AdminCreateForm({ type, onCreated }) {
     if (validationError) {
       setSaving(false);
       setError(validationError);
+      setToast({ type: 'error', title: 'Check required details', message: validationError });
       return;
     }
 
     if (isFundraiser && Number(formData.get('raised') || 0) > Number(formData.get('goal') || 0)) {
       setSaving(false);
       setError('Raised amount cannot be greater than target amount.');
+      setToast({ type: 'error', title: 'Check fundraising amounts', message: 'Raised amount cannot be greater than target amount.' });
       return;
     }
 
     if (isClass && startDate && endDate && endDate < startDate) {
       setSaving(false);
       setError('Class end date cannot be before start date.');
+      setToast({ type: 'error', title: 'Check class dates', message: 'Class end date cannot be before start date.' });
       return;
     }
 
     if (isClass && startTime && endTime && endTime <= startTime) {
       setSaving(false);
       setError('Class end time must be after start time.');
+      setToast({ type: 'error', title: 'Check class times', message: 'Class end time must be after start time.' });
       return;
     }
 
@@ -277,9 +284,12 @@ export default function AdminCreateForm({ type, onCreated }) {
       setPriceRows([{ label: 'Adult', price: '25' }, { label: 'Child', price: '10' }]);
       setRsvpSettings({ question: 'Will you attend?', options: ['Yes', 'No', 'Maybe'] });
       setMessage(`${isFundraiser ? 'Fundraising cause' : isClass ? 'Class' : 'Event'} added successfully and saved to database.`);
+      setToast({ type: 'success', title: 'Saved successfully', message: `${isFundraiser ? 'Fundraising cause' : isClass ? 'Class' : 'Event'} is now available in the admin panel.` });
       onCreated?.();
     } catch (error) {
-      setError(error.message || `Could not save ${isFundraiser ? 'fundraising cause' : isClass ? 'class' : 'event'} to database.`);
+      const saveError = error.message || `Could not save ${isFundraiser ? 'fundraising cause' : isClass ? 'class' : 'event'} to database.`;
+      setError(saveError);
+      setToast({ type: 'error', title: 'Save failed', message: saveError });
     } finally {
       setSaving(false);
     }
@@ -287,6 +297,7 @@ export default function AdminCreateForm({ type, onCreated }) {
 
   return (
     <form className="admin-create-form" onSubmit={handleSubmit}>
+      <AppToast toast={toast} onClose={() => setToast(null)} />
       <ModalTitle>{isFundraiser ? 'Add fundraising cause' : isClass ? 'Add class' : 'Add event'}</ModalTitle>
       <p className="admin-form-note">
         {isFundraiser

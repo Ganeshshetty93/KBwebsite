@@ -2496,7 +2496,7 @@ function makeAboutRow(section) {
     return { id, name: '', role: '', email: '', phone: '', bio: '', photo: '' };
   }
   if (section === 'sponsors') {
-    return { id, name: '', level: '', website: '', note: '', photo: '' };
+    return { id, name: '', level: '', website: '', email: '', note: '', benefits: '', benefitsIntro: '', partnershipText: '', offerTitle: '', offerText: '', couponCode: '', photo: '', banner: '' };
   }
   return { id, term: '', title: '', members: '', photo: '' };
 }
@@ -2523,13 +2523,21 @@ function AboutContentEditor({ content, setContent, onSave, saving, notice, error
     {
       key: 'sponsors',
       title: 'Our Sponsors',
-      description: 'Add sponsor logos, sponsor level, website, and recognition text.',
+      description: 'Add sponsor logos, a banner, contact details, benefits, and promotional offer details.',
       addLabel: 'Add sponsor',
       fields: [
         ['name', 'Sponsor name', 'text'],
         ['level', 'Level', 'text'],
         ['website', 'Website', 'url'],
-        ['note', 'Recognition note', 'textarea']
+        ['email', 'Contact email', 'email'],
+        ['note', 'About / recognition text', 'textarea'],
+        ['benefitsIntro', 'Benefits tab introduction', 'textarea'],
+        ['benefits', 'Benefits (one per line)', 'textarea'],
+        ['partnershipText', 'Our Partnership tab text', 'textarea'],
+        ['offerTitle', 'Offer title', 'text'],
+        ['offerText', 'Offer description', 'text'],
+        ['couponCode', 'Coupon code', 'text'],
+        ['banner', 'Banner image URL', 'url']
       ]
     },
     {
@@ -2620,7 +2628,7 @@ function AboutContentEditor({ content, setContent, onSave, saving, notice, error
     await onSave(nextContent);
   }
 
-  async function uploadDraftPhoto(file) {
+  async function uploadDraftPhoto(file, field = 'photo') {
     if (!file || file.size === 0) return;
     const imageError = validateImageFile(file);
     if (imageError) {
@@ -2641,7 +2649,7 @@ function AboutContentEditor({ content, setContent, onSave, saving, notice, error
     } catch {
       photo = dataUrl;
     }
-    updateDraft('photo', photo);
+    updateDraft(field, photo);
   }
 
   return (
@@ -2726,6 +2734,15 @@ function AboutContentEditor({ content, setContent, onSave, saving, notice, error
                     <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadDraftPhoto(event.target.files?.[0])} />
                     <ImagePlus size={15} /> {tr('Upload photo')}
                   </label>
+                  {editor.sectionKey === 'sponsors' && (
+                    <div className="about-admin-banner-upload">
+                      <label>
+                        <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadDraftPhoto(event.target.files?.[0], 'banner')} />
+                        <ImagePlus size={15} /> {tr('Upload header banner')}
+                      </label>
+                      <small>{tr('Use a wide image (recommended 1600 × 500) for the sponsor popup header.')}</small>
+                    </div>
+                  )}
                 </div>
                 <div className="about-admin-fields about-admin-modal-fields">
                   {activeSection.fields.map(([field, label, type]) => (

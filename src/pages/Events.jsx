@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { CheckCircle2, Images, Loader2, ReceiptText, UsersRound, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Images, Loader2, MapPin, ReceiptText, UsersRound, X } from 'lucide-react';
 import EventHeroCarousel from '../components/EventHeroCarousel.jsx';
 import ModalTitle from '../components/ModalTitle.jsx';
 import { events } from '../data/siteData.js';
@@ -105,13 +105,15 @@ export default function Events() {
   }));
   const fallbackPastCelebrations = [
     ...uploadedPastPhotos,
-    { title: 'Kannada Rajyotsava Memories', date: 'Past celebration', initial: 'ರ' },
-    { title: 'Student Showcase Highlights', date: 'Past celebration', initial: 'ಶ' },
-    { title: 'Community Food Festival', date: 'Past celebration', initial: 'ಊ' },
-    { title: 'Music and Dance Night', date: 'Past celebration', initial: 'ಸ' }
+    { title: 'Kannada Rajyotsava Memories', date: 'Past celebration', image: '/assets/hero/events-hero.png', initial: 'ರ' },
+    { title: 'Student Showcase Highlights', date: 'Past celebration', image: '/assets/classes/sandalwood-dance-photo.png', initial: 'ಶ' },
+    { title: 'Community Food Festival', date: 'Past celebration', image: '/assets/culture-feature/cuisine-feature.png', initial: 'ಊ' },
+    { title: 'Music and Dance Night', date: 'Past celebration', image: '/assets/culture-feature/music-traditions-feature.png', initial: 'ಸ' }
   ];
   const pastCelebrations = eventMemories.length ? eventMemories : fallbackPastCelebrations;
+  const [pastGalleryVisible, setPastGalleryVisible] = useState(true);
   const [showPastPhotos, setShowPastPhotos] = useState(false);
+  const pastGalleryRef = useRef(null);
   const [registeringEvent, setRegisteringEvent] = useState(null);
   const [registrationStep, setRegistrationStep] = useState(1);
   const [eventError, setEventError] = useState('');
@@ -148,6 +150,10 @@ export default function Events() {
     setEventDraft(null);
     setEventToast(null);
     setEventSubmitting(false);
+  }
+
+  function scrollPastGallery(direction) {
+    pastGalleryRef.current?.scrollBy({ left: direction * 340, behavior: 'smooth' });
   }
 
   function showEventToast(type, title, message) {
@@ -297,12 +303,16 @@ export default function Events() {
               <img src={getEventImage(featuredEvent)} alt={featuredEvent.title} />
             </div>
             <div className="featured-event-copy">
-              <span className="date-badge">{featuredEvent.month}</span>
+              <span className="featured-event-date"><CalendarDays size={16} /> {featuredEvent.month}</span>
               <h2>{featuredEvent.title}</h2>
+              <p className="featured-event-kannada">{featuredEvent.kannadaTitle || 'ಕನ್ನಡ ಸಂಸ್ಕೃತಿಯ ಸಂಭ್ರಮ'}</p>
               <p>{featuredEvent.body}</p>
-              {featuredEvent.location && <p className="event-location">{featuredEvent.location}</p>}
-              <button className="button primary" type="button" disabled={!eventRegistrationOpen(featuredEvent)} onClick={() => openRegistration(featuredEvent)}>
-                {eventRegistrationOpen(featuredEvent) ? tr('Register') : tr('Registration closed')}
+              <div className="featured-event-meta" aria-label="Event information">
+                {featuredEvent.location && <span><MapPin size={19} /> {featuredEvent.location}</span>}
+                {(featuredEvent.time || featuredEvent.startTime || featuredEvent.schedule) && <span><Clock3 size={19} /> {featuredEvent.time || featuredEvent.startTime || featuredEvent.schedule}</span>}
+              </div>
+              <button className="featured-event-register" type="button" disabled={!eventRegistrationOpen(featuredEvent)} onClick={() => openRegistration(featuredEvent)}>
+                {eventRegistrationOpen(featuredEvent) ? <><span>{tr('Register now')}</span><CalendarDays size={19} /></> : <><span>{tr('Registration closed')}</span><CheckCircle2 size={19} /></>}
               </button>
             </div>
           </article>
@@ -311,15 +321,18 @@ export default function Events() {
         <div className="events-grid">
           {upcomingEvents.map((event) => (
             <article className="event-card" key={`${event.title}-${event.month}`}>
-              <img className="event-card-photo" src={getEventImage(event)} alt={event.title} />
+              <div className="event-card-media">
+                <img className="event-card-photo" src={getEventImage(event)} alt={event.title} />
+                <span className="event-card-date"><CalendarDays size={14} /> {event.month}</span>
+              </div>
               <div className="event-card-body">
-                <span className="date-badge">{event.month}</span>
                 <h3>{event.title}</h3>
-                <p>{event.body}</p>
-                {event.location && <p className="event-location">{event.location}</p>}
-                <button className="button compact" type="button" disabled={!eventRegistrationOpen(event)} onClick={() => openRegistration(event)}>
-                  {eventRegistrationOpen(event) ? tr('Register') : tr('Registration closed')}
-                </button>
+                <div className="event-card-footer">
+                  {event.location ? <span className="event-card-location"><MapPin size={15} /> {event.location}</span> : <span />}
+                  <button className="event-card-details" type="button" disabled={!eventRegistrationOpen(event)} onClick={() => openRegistration(event)}>
+                    <span>{eventRegistrationOpen(event) ? tr('View details') : tr('Registration closed')}</span><ChevronRight size={16} />
+                  </button>
+                </div>
               </div>
             </article>
           ))}
@@ -328,33 +341,45 @@ export default function Events() {
         <section className="past-events-panel">
           <div className="past-events-heading">
             <div>
-              <p className="eyebrow">Memories</p>
-              <h2>Old celebrated events photos</h2>
-              <p>Browse highlights from earlier Kannada Bharati celebrations and showcases.</p>
+              <p className="eyebrow"><Images size={20} /> {tr('Memories')}</p>
+              <h2>{tr('Old celebrated events photos')}</h2>
+              <p>{tr('Browse highlights from earlier Kannada Bharati celebrations and showcases.')}</p>
             </div>
-            <button className="button secondary-dark gallery-toggle" type="button" onClick={() => setShowPastPhotos((value) => !value)}>
-              <Images size={18} /> {showPastPhotos ? 'Hide Photos' : 'View Photos'}
-            </button>
+            <div className="gallery-actions">
+              {pastGalleryVisible && <button className="button secondary-dark gallery-toggle" type="button" onClick={() => setShowPastPhotos((value) => !value)}>
+                <Images size={18} /> {showPastPhotos ? tr('Show less') : tr('View more')}
+              </button>}
+              <button className="button secondary-dark gallery-toggle" type="button" onClick={() => setPastGalleryVisible((value) => !value)}>
+                <Images size={18} /> {pastGalleryVisible ? tr('Hide photos') : tr('View photos')}
+              </button>
+            </div>
           </div>
-          {showPastPhotos && (
-            <div className="past-gallery">
-              {pastCelebrations.map((item) => (
-                <article className="past-photo-card" key={`${item.title}-${item.date}`}>
-                  {item.image ? (
-                    <img src={item.image} alt={item.alt || item.title} />
-                  ) : (
-                    <div className="past-photo-fallback">
-                      <span>{item.initial}</span>
+          {pastGalleryVisible && <div className="past-gallery-frame">
+              <button className="past-gallery-scroll previous" type="button" aria-label="Previous memories" onClick={() => scrollPastGallery(-1)}><ChevronLeft size={23} /></button>
+              <div className="past-gallery" ref={pastGalleryRef}>
+                {(showPastPhotos ? pastCelebrations : pastCelebrations.slice(0, 2)).map((item) => (
+                  <article className="past-photo-card" key={`${item.title}-${item.date}`}>
+                    {item.image ? (
+                      <img src={item.image} alt={item.alt || item.title} />
+                    ) : (
+                      <div className="past-photo-fallback">
+                        <span>{item.initial}</span>
+                      </div>
+                    )}
+                    <div className="past-photo-overlay">
+                      <span className="past-photo-date"><CalendarDays size={15} /> {item.year || item.date || 'Memories'}</span>
+                      <div>
+                        <strong>{item.title}</strong>
+                        <small><MapPin size={15} /> {tr('Past celebration')}</small>
+                      </div>
+                      <span className="past-photo-arrow"><ChevronRight size={21} /></span>
                     </div>
-                  )}
-                  <div>
-                    <strong>{item.title}</strong>
-                    <small>{item.date}</small>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                ))}
+              </div>
+              <button className="past-gallery-scroll next" type="button" aria-label="Next memories" onClick={() => scrollPastGallery(1)}><ChevronRight size={23} /></button>
             </div>
-          )}
+          }
         </section>
       </section>
       {eventMessage && <p className="success floating-payment-message">{eventMessage}</p>}

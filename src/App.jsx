@@ -1,5 +1,5 @@
 import { Outlet, NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
-import { BellRing, Camera, CheckCircle2, ChevronDown, ClipboardCheck, Gauge, Globe2, HeartHandshake, LogIn, LogOut, Mail, Megaphone, Menu, MessagesSquare, Play, Search, UserCircle, X } from 'lucide-react';
+import { BellRing, Camera, CheckCircle2, ChevronDown, ClipboardCheck, Gauge, Globe2, HeartHandshake, Home, LogIn, LogOut, Mail, Megaphone, Menu, MessagesSquare, Play, Search, UserCircle, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from './context/LanguageContext.jsx';
@@ -475,6 +475,11 @@ export default function App() {
         </button>
 
         <nav className={open ? 'main-nav is-open' : 'main-nav'}>
+          {!isAdminRoute && (
+            <NavLink to="/" end onClick={() => setOpen(false)}>
+              <Home size={16} /> <span>{t('navHome')}</span>
+            </NavLink>
+          )}
           {nav.map(([label, href]) => (
             <NavLink
               key={href}
@@ -494,6 +499,21 @@ export default function App() {
           <button className="nav-tool" type="button" onClick={toggleLanguage}>
             <Globe2 size={17} /> {t('langToggle')}
           </button>
+          {!isAdminRoute && (
+            <>
+              {user && (
+                <Link className="public-notification-button" to="/admin" aria-label="Notifications" title="Notifications" onClick={() => setOpen(false)}>
+                  <BellRing size={20} />
+                  {headerNotifications.length > 0 && <span>{Math.min(headerNotifications.length, 99)}</span>}
+                </Link>
+              )}
+              {!user && (
+                <Link className="public-join-link" to="/register" onClick={() => setOpen(false)}>
+                  <UserCircle size={17} /> <span>{t('joinUs')}</span>
+                </Link>
+              )}
+            </>
+          )}
           {user && isAdminRoute && (
             <div className="admin-notification-menu">
               <button

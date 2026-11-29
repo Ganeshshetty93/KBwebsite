@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Award, ChevronLeft, ChevronRight, HeartHandshake, Mail, Pause, Phone, Play, Sparkles, UsersRound } from 'lucide-react';
+import { Award, ChevronLeft, ChevronRight, Gift, Globe2, HeartHandshake, Mail, Pause, Phone, Play, ShoppingCart, Sparkles, UsersRound, X } from 'lucide-react';
 import PageHeroCarousel from '../components/EventHeroCarousel.jsx';
 import ModalTitle from '../components/ModalTitle.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
@@ -155,10 +155,11 @@ function AboutCoverFlow({ items, label, className = '', renderItem, onActivate }
 }
 
 export default function About() {
-  const { t } = useLanguage();
+  const { t, tr, language } = useLanguage();
   const [aboutContent, setAboutContent] = useState(() => normalizeAboutContent(readJson('kb-about-content', defaultAboutContent)));
   const [activeSection, setActiveSection] = useState('currentCommittee');
   const [activeSponsor, setActiveSponsor] = useState(null);
+  const [activeDetailTab, setActiveDetailTab] = useState('about');
   const committeeSlides = [...aboutContent.currentCommittee, ...defaultAboutContent.currentCommittee]
     .filter((member, index, rows) => rows.findIndex((row) => row.id === member.id) === index)
     .slice(0, Math.max(3, aboutContent.currentCommittee.length));
@@ -168,16 +169,40 @@ export default function About() {
   const committeeCount = committeeSlides.length;
   const sponsorCount = sponsorSlides.length;
   const pastCount = aboutContent.pastCommittees.length;
+  const sponsorBenefits = (sponsor) => String(sponsor.benefits || 'Community support|Cultural programs|Family connections')
+    .split(/[|\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(0, 4);
+  const sponsorDisplayName = (sponsor) => {
+    const name = String(sponsor.name || '').trim();
+    const level = String(sponsor.level || '').trim();
+    return name.length > 3 ? name : level.length > 3 ? level : 'Community Partner';
+  };
+  const sponsorHeroImage = (sponsor) => sponsor.banner || sponsor.photo || '';
+  const sponsorContactDetails = (sponsor) => {
+    const website = String(sponsor.website || '').trim();
+    const email = String(sponsor.email || '').trim();
+    const websiteHref = website
+      ? (/^https?:\/\//i.test(website) ? website : `https://${website}`)
+      : 'https://kannadabharati.org';
+    return {
+      websiteHref,
+      websiteLabel: website ? website.replace(/^https?:\/\//i, '') : 'kannadabharati.org',
+      email: email || 'support@kannadabharati.org',
+      isSponsorWebsite: Boolean(website)
+    };
+  };
   const highlights = useMemo(() => [
-    { label: 'Committee members', value: committeeCount, icon: UsersRound },
-    { label: 'Sponsors', value: sponsorCount, icon: HeartHandshake },
-    { label: 'Past committees', value: pastCount, icon: Award }
-  ], [committeeCount, pastCount, sponsorCount]);
+    { label: tr('Committee members'), value: committeeCount, icon: UsersRound },
+    { label: tr('Sponsors'), value: sponsorCount, icon: HeartHandshake },
+    { label: tr('Past committees'), value: pastCount, icon: Award }
+  ], [committeeCount, pastCount, sponsorCount, tr]);
   const sectionTabs = useMemo(() => [
-    { key: 'currentCommittee', label: 'Current Committee', count: committeeCount, icon: UsersRound },
-    { key: 'sponsors', label: 'Our Sponsors', count: sponsorCount, icon: HeartHandshake },
-    { key: 'pastCommittees', label: 'Past Committees', count: pastCount, icon: Award }
-  ], [committeeCount, pastCount, sponsorCount]);
+    { key: 'currentCommittee', label: tr('Current Committee'), count: committeeCount, icon: UsersRound },
+    { key: 'sponsors', label: tr('Our Sponsors'), count: sponsorCount, icon: HeartHandshake },
+    { key: 'pastCommittees', label: tr('Past Committees'), count: pastCount, icon: Award }
+  ], [committeeCount, pastCount, sponsorCount, tr]);
 
   useEffect(() => {
     let ignore = false;
@@ -194,12 +219,22 @@ export default function About() {
     };
   }, []);
 
+  useEffect(() => {
+    document.body.classList.toggle('sponsor-detail-open', Boolean(activeSponsor));
+    return () => document.body.classList.remove('sponsor-detail-open');
+  }, [activeSponsor]);
+
   return (
     <>
       <PageHeroCarousel
         pageKey="about"
         eyebrow={t('aboutEyebrow')}
-        title={t('aboutTitle')}
+        title={language === 'en' ? (
+          <>
+            <span className="about-hero-title-line">A cultural home for</span>
+            <span className="about-hero-title-line"><em>Kannadigas</em> across Washington.</span>
+          </>
+        ) : t('aboutTitle')}
         text={t('aboutText')}
         className="about-hero"
       />
@@ -222,9 +257,17 @@ export default function About() {
 
       <section className="section about-leadership-section" aria-labelledby="about-leadership-title">
         <div className="about-leadership-heading">
-          <p className="eyebrow">About Us</p>
-          <h2 id="about-leadership-title">People powering Kannada Bharati</h2>
-          <p>Meet the current committee, sponsors, and the past teams whose service keeps classes, cultural programs, and community events moving forward.</p>
+          <div>
+            <p className="eyebrow">Our Community</p>
+            <h2 id="about-leadership-title">Current <em>Committee</em></h2>
+            <p>Meet our dedicated team working towards our community’s growth and cultural heritage.</p>
+          </div>
+          <button className="about-view-members" type="button" onClick={() => {
+            setActiveSection('currentCommittee');
+            document.getElementById('current-committee')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }}>
+            {tr('View All Members')} <ChevronRight size={20} />
+          </button>
           <div className="about-highlight-row">
             {highlights.map(({ label, value, icon: Icon }) => (
               <article key={label}>
@@ -253,7 +296,7 @@ export default function About() {
           ))}
         </div>
 
-        {activeSection === 'currentCommittee' && <div id="current-committee" className="about-directory-block active-about-panel" role="tabpanel">
+        {activeSection === 'currentCommittee' && <div id="current-committee" className="about-directory-block committee-showcase active-about-panel" role="tabpanel">
           <div className="about-directory-title">
             <span><UsersRound size={18} /> Current Committee</span>
             <strong>{committeeCount}</strong>
@@ -281,7 +324,7 @@ export default function About() {
           />
         </div>}
 
-        {activeSection === 'sponsors' && <div id="our-sponsors" className="about-directory-block sponsor-block active-about-panel" role="tabpanel">
+        {activeSection === 'sponsors' && <div id="our-sponsors" className="about-directory-block sponsor-block sponsor-showcase active-about-panel" role="tabpanel">
           <div className="about-directory-title">
             <span><HeartHandshake size={18} /> Our Sponsors</span>
             <strong>{sponsorCount}</strong>
@@ -296,7 +339,11 @@ export default function About() {
                 <button
                   className={hasDetails ? 'sponsor-card about-sponsor-card has-details' : 'sponsor-card about-sponsor-card image-only'}
                   type="button"
-                  onClick={() => isActive && hasDetails && setActiveSponsor(sponsor)}
+                  onClick={() => {
+                    if (!isActive || !hasDetails) return;
+                    setActiveDetailTab('about');
+                    setActiveSponsor(sponsor);
+                  }}
                   disabled={!hasDetails}
                   aria-label={isActive && hasDetails ? `View sponsor details for ${sponsor.name || sponsor.level || 'sponsor'}` : `Show ${sponsor.name || sponsor.level || 'sponsor'}`}
                 >
@@ -316,7 +363,7 @@ export default function About() {
           />
         </div>}
 
-        {activeSection === 'pastCommittees' && <div id="past-committees" className="about-directory-block active-about-panel" role="tabpanel">
+        {activeSection === 'pastCommittees' && <div id="past-committees" className="about-directory-block past-showcase active-about-panel" role="tabpanel">
           <div className="about-directory-title">
             <span><Award size={18} /> Past Committees</span>
             <strong>{pastCount}</strong>
@@ -369,16 +416,59 @@ export default function About() {
       {activeSponsor && (
         <div className="sponsor-detail-modal" role="dialog" aria-modal="true" aria-label="Sponsor details" onClick={() => setActiveSponsor(null)}>
           <article className="sponsor-detail-card" onClick={(event) => event.stopPropagation()}>
-            <button className="sponsor-detail-close" type="button" onClick={() => setActiveSponsor(null)} aria-label="Close sponsor details">x</button>
-            <div className="sponsor-detail-image">
-              {activeSponsor.photo ? <img src={activeSponsor.photo} alt={activeSponsor.name || 'Sponsor logo'} /> : <Sparkles size={54} />}
+            <button className="sponsor-detail-close" type="button" onClick={() => setActiveSponsor(null)} aria-label="Close sponsor details"><X size={20} /></button>
+            <header className="sponsor-detail-hero">
+              {sponsorHeroImage(activeSponsor) && <img className="sponsor-detail-banner" src={sponsorHeroImage(activeSponsor)} alt="" aria-hidden="true" />}
+              <div className="sponsor-detail-image">
+                {activeSponsor.photo ? <img src={activeSponsor.photo} alt={activeSponsor.name || 'Sponsor logo'} /> : <Sparkles size={54} />}
+              </div>
+              <div className="sponsor-detail-copy">
+                {String(activeSponsor.level || '').trim().length > 3 && <span>{activeSponsor.level}</span>}
+                <ModalTitle matchText="Sponsor details">{sponsorDisplayName(activeSponsor)}</ModalTitle>
+                {activeSponsor.note && <p>{activeSponsor.note}</p>}
+              </div>
+            </header>
+            <div className="sponsor-detail-tabs" role="tablist" aria-label="Sponsor information">
+              <button className={activeDetailTab === 'about' ? 'is-active' : ''} type="button" role="tab" aria-selected={activeDetailTab === 'about'} onClick={() => setActiveDetailTab('about')}>{tr('About')}</button>
+              <button className={activeDetailTab === 'benefits' ? 'is-active' : ''} type="button" role="tab" aria-selected={activeDetailTab === 'benefits'} onClick={() => setActiveDetailTab('benefits')}>{tr('Benefits')}</button>
+              <button className={activeDetailTab === 'partnership' ? 'is-active' : ''} type="button" role="tab" aria-selected={activeDetailTab === 'partnership'} onClick={() => setActiveDetailTab('partnership')}>{tr('Our Partnership')}</button>
             </div>
-            <div className="sponsor-detail-copy">
-              {activeSponsor.level && <span>{activeSponsor.level}</span>}
-              <ModalTitle matchText="Sponsor details">{activeSponsor.name || 'Kannada Bharati sponsor'}</ModalTitle>
-              {activeSponsor.note && <p>{activeSponsor.note}</p>}
-              {activeSponsor.website && <a href={activeSponsor.website} target="_blank" rel="noreferrer">Visit sponsor</a>}
+            <div className="sponsor-detail-body">
+              <section>
+                {activeDetailTab === 'about' && <>
+                  <h3>{tr('About')} {sponsorDisplayName(activeSponsor)}</h3>
+                  <p>{activeSponsor.note || tr('A valued Kannada Bharati community partner.')}</p>
+                  <div className="sponsor-benefits">
+                    {sponsorBenefits(activeSponsor).map((benefit, index) => <span key={`${benefit}-${index}`}><Sparkles size={19} />{benefit}</span>)}
+                  </div>
+                </>}
+                {activeDetailTab === 'benefits' && <>
+                  <h3>{tr('Member benefits')}</h3>
+                  <p>{activeSponsor.benefitsIntro || 'Enjoy the benefits made available through this Kannada Bharati community partnership.'}</p>
+                  <div className="sponsor-benefit-list">
+                    {sponsorBenefits(activeSponsor).map((benefit, index) => <div key={`${benefit}-${index}`}><Sparkles size={18} /><span><strong>{benefit}</strong><small>Available for our community members.</small></span></div>)}
+                  </div>
+                </>}
+                {activeDetailTab === 'partnership' && <>
+                  <h3>Our partnership</h3>
+                  <p>{activeSponsor.partnershipText || activeSponsor.note || `${sponsorDisplayName(activeSponsor)} works alongside Kannada Bharati to strengthen cultural programs, community connections, and shared opportunities.`}</p>
+                  <div className="sponsor-partnership-note"><HeartHandshake size={20} /><span>Supporting Kannada Bharati’s programs, families, and cultural heritage.</span></div>
+                </>}
+              </section>
+              <aside className="sponsor-special-offer">
+                <Gift size={26} />
+                <h3>{activeSponsor.offerTitle || tr('Special Offer')}</h3>
+                <p>{activeSponsor.offerText || 'Discover the benefits our community partners share with Kannada Bharati members.'}</p>
+                <strong>{activeSponsor.couponCode || 'COMMUNITY'}</strong>
+              </aside>
             </div>
+            <footer className="sponsor-detail-footer">
+              <div>
+                <a href={sponsorContactDetails(activeSponsor).websiteHref} target="_blank" rel="noreferrer"><Globe2 size={18} />{sponsorContactDetails(activeSponsor).websiteLabel}</a>
+                <a href={`mailto:${sponsorContactDetails(activeSponsor).email}`}><Mail size={18} />{sponsorContactDetails(activeSponsor).email}</a>
+              </div>
+              <a className="sponsor-visit-link" href={sponsorContactDetails(activeSponsor).websiteHref} target="_blank" rel="noreferrer"><ShoppingCart size={19} />{sponsorContactDetails(activeSponsor).isSponsorWebsite ? tr('Visit Website') : tr('Contact us')} <ChevronRight size={18} /></a>
+            </footer>
           </article>
         </div>
       )}

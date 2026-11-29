@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import HeroTitle from './HeroTitle.jsx';
 import { apiReadSiteSetting } from '../utils/api.js';
 import { cloneDefaultPageHeroSettings, getPageHeroConfig, normalizeEventHeroSlides } from '../utils/eventHeroSlides.js';
 
@@ -100,7 +101,7 @@ export default function PageHeroCarousel({ pageKey, eyebrow, title, text, action
       <div className="event-hero-shade" aria-hidden="true" />
       <div className="event-hero-copy">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1>{title}</h1>
+        <h1><HeroTitle accent={{ classes: 'culture', shaale: 'Kannada', volunteer: 'volunteers', events: 'community' }[pageKey]}>{title}</HeroTitle></h1>
         {text && <p className="event-hero-intro">{text}</p>}
         {actions.length > 0 && (
           <div className="hero-actions">

@@ -181,6 +181,13 @@ export default function AdminShell() {
 
   function toggleGroup(groupTitle) {
     setCollapsedGroups((current) => {
+      if (sideCollapsed) {
+        const isOpen = groupTitle === activeGroupTitle || !current.has(groupTitle);
+        return isOpen
+          ? new Set(visibleGroups.map((group) => group.title))
+          : new Set(visibleGroups.filter((group) => group.title !== groupTitle).map((group) => group.title));
+      }
+
       const next = new Set(current);
       if (next.has(groupTitle)) next.delete(groupTitle);
       else next.add(groupTitle);
