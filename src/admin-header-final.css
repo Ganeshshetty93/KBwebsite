@@ -61,6 +61,108 @@
   }
 }
 
+/* Collapsed sidebar labels and group flyouts must escape the nav scroll area. */
+@media (min-width: 901px) {
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-side-menu,
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-side-menu-content {
+    overflow: visible !important;
+    isolation: isolate;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-side-menu {
+    z-index: 1000 !important;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group,
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-side-root {
+    z-index: 6000;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-side-root:hover::after,
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-side-root:focus-visible::after {
+    z-index: 6002 !important;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group:hover .admin-nav-links,
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group:focus-within .admin-nav-links,
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group.is-open .admin-nav-links {
+    z-index: 6001 !important;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group.is-open > .admin-nav-group-toggle {
+    color: #ffffff !important;
+    background: rgba(63, 143, 133, 0.36) !important;
+    box-shadow: inset 4px 0 0 #ffc445 !important;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group.is-open .admin-nav-main-icon {
+    color: #ffc445 !important;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group.is-open .admin-nav-links {
+    position: absolute !important;
+    top: -4px !important;
+    left: calc(100% + 10px) !important;
+    display: grid !important;
+    width: 246px !important;
+    max-height: min(470px, calc(100dvh - 110px)) !important;
+    gap: 2px !important;
+    margin: 0 !important;
+    padding: 7px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    border: 1px solid rgba(247, 196, 66, 0.26) !important;
+    border-radius: 8px !important;
+    background: #064b45 !important;
+    box-shadow: 0 18px 42px rgba(0, 36, 32, 0.34) !important;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group.is-open .admin-nav-links a {
+    display: grid !important;
+    grid-template-columns: 18px minmax(0, 1fr) !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-height: 38px !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    border-radius: 6px !important;
+    color: rgba(255, 255, 255, 0.86) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group.is-open .admin-nav-links a > span {
+    display: block !important;
+    width: auto !important;
+    opacity: 1 !important;
+    overflow: hidden !important;
+    color: inherit !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group.is-open .admin-nav-links a:hover,
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group.is-open .admin-nav-links a.active {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: inset 3px 0 0 #ffc445 !important;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-links::before {
+    display: block !important;
+    content: attr(data-group-label) !important;
+  }
+
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group:last-of-type:hover .admin-nav-links,
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group:last-of-type:focus-within .admin-nav-links,
+  html body .site-shell.is-admin-route .admin-app-shell.side-collapsed .admin-nav-group:last-of-type.is-open .admin-nav-links {
+    max-height: min(400px, calc(100dvh - 96px)) !important;
+    top: auto !important;
+    bottom: -4px !important;
+  }
+}
+
 /* Match the legacy selectors' specificity; these controls must never be hidden. */
 @media (min-width: 901px) {
   html body .site-shell.is-admin-route .admin-mobile-brand {
@@ -289,4 +391,117 @@ body,
   html body .site-shell.is-admin-route .admin-app-shell,
   html body .site-shell.is-admin-route .admin-main-content { min-width: 0 !important; max-width: 100% !important; }
   html body .site-shell.is-admin-route .admin-side-menu.is-mobile-open { max-width: calc(100vw - 12px) !important; }
+}
+
+/* Dashboard panels use the available admin-content width, not the browser width. */
+.site-shell.is-admin-route .kb-overview-dashboard,
+.site-shell.is-admin-route .kb-overview-dashboard .kb-personal-dashboard-grid,
+.site-shell.is-admin-route .kb-overview-dashboard .kb-overview-panel {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+/* Keep the registration action comfortably tappable and inside its own column. */
+.site-shell.is-admin-route .kb-overview-dashboard .kb-personal-table-heading {
+  grid-template-columns: minmax(160px, 1.5fr) minmax(105px, 0.95fr) 98px 100px 108px !important;
+}
+
+.site-shell.is-admin-route .kb-overview-dashboard .kb-personal-registration-list > div:not(.kb-activity-empty) {
+  grid-template-columns: 30px minmax(160px, 1.5fr) minmax(105px, 0.95fr) 98px 100px 108px !important;
+}
+
+.site-shell.is-admin-route .kb-overview-dashboard .kb-personal-registration-list > div > a {
+  display: inline-flex !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 108px !important;
+  min-width: 108px !important;
+  max-width: 108px !important;
+  min-height: 34px !important;
+  padding-inline: 8px !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+}
+
+@media (max-width: 1600px) {
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-dashboard-grid,
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-overview-primary-grid,
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-overview-secondary-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-my-classes-panel {
+    grid-column: auto !important;
+  }
+}
+
+@media (max-width: 960px) {
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-table-heading {
+    grid-template-columns: minmax(150px, 1fr) 92px !important;
+    padding-left: 38px !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-table-heading > span:nth-child(2),
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-table-heading > span:nth-child(3),
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-table-heading > span:nth-child(4) {
+    display: none !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-registration-list > div:not(.kb-activity-empty) {
+    grid-template-columns: 28px minmax(0, 1fr) 96px !important;
+    column-gap: 7px !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-registration-list > div > code,
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-registration-list > div > time {
+    display: none !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-registration-list > div > b {
+    display: none !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-registration-list > div > a {
+    grid-column: 3 !important;
+    width: 96px !important;
+    min-width: 96px !important;
+    max-width: 96px !important;
+    padding-inline: 5px !important;
+    overflow: visible !important;
+  }
+}
+
+@media (max-width: 680px) {
+  .site-shell.is-admin-route .kb-overview-dashboard {
+    width: 100% !important;
+    padding: 8px !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-overview-panel {
+    width: 100% !important;
+    padding: 12px !important;
+    overflow: hidden !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-admin-panel-title > a,
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-personal-registration-list > div > a,
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-my-class-list > div > a {
+    max-width: 100% !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-account-summary {
+    grid-template-columns: 42px minmax(0, 1fr) !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-account-summary > b {
+    grid-column: 2 !important;
+    justify-self: start !important;
+  }
+
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-event-calendar-grid,
+  .site-shell.is-admin-route .kb-overview-dashboard .kb-event-calendar-weekdays {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
 }

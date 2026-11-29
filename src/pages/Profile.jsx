@@ -84,6 +84,9 @@ export default function Profile() {
 
   const [accountUser, setAccountUser] = useState(user);
   const [profile, setProfile] = useState(() => readJson(profileKey(user.email), {}));
+  const [photoPreview, setPhotoPreview] = useState('');
+  const [isPhotoUploading, setIsPhotoUploading] = useState(false);
+  const photoInputRef = useRef(null);
   const [children, setChildren] = useState(() => readJson(childrenKey(user.email), []));
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
@@ -376,7 +379,7 @@ export default function Profile() {
 
     const form = event.currentTarget;
     const payload = Object.fromEntries(new FormData(form).entries());
-    const photoFile = form.elements.profilePhoto?.files?.[0];
+    const photoFile = photoInputRef.current?.files?.[0];
     const imageError = validateImageFile(photoFile);
     const validationError = firstError([
       validateRequired(payload.firstName, 'First name'),
@@ -396,6 +399,7 @@ export default function Profile() {
     const photoDataUrl = await fileToDataUrl(photoFile);
     let photo = photoDataUrl || profile.photo || '';
     if (photoDataUrl) {
+      setIsPhotoUploading(true);
       try {
         const upload = await apiUploadFile({
           dataUrl: photoDataUrl,
@@ -406,6 +410,8 @@ export default function Profile() {
         photo = upload.url || photoDataUrl;
       } catch {
         photo = photoDataUrl;
+      } finally {
+        setIsPhotoUploading(false);
       }
     }
 
@@ -441,6 +447,21 @@ export default function Profile() {
     setProfile(savedProfile);
     setSaved(true);
     window.dispatchEvent(new Event('kb-data-change'));
+  }
+
+  async function handlePhotoSelection(event) {
+    const file = event.target.files?.[0];
+    const imageError = validateImageFile(file);
+    if (imageError) {
+      setError(imageError);
+      event.target.value = '';
+      setPhotoPreview('');
+      return;
+    }
+
+    setError('');
+    setSaved(false);
+    setPhotoPreview(await fileToDataUrl(file));
   }
 
   function handleChildSubmit(event) {
@@ -520,17 +541,19 @@ export default function Profile() {
 
         <div className="profile-identity-strip">
           <div className="member-avatar">
-            {profile.photo ? <img src={profile.photo} alt="Profile" /> : <span>{profileInitials}</span>}
+            {(photoPreview || profile.photo) ? <img src={photoPreview || profile.photo} alt="Profile" /> : <span>{profileInitials}</span>}
           </div>
           <div>
             <strong>{profileName}</strong>
             <span>{user.email}</span>
           </div>
           <div className="profile-photo-control">
-            <label className="profile-photo-field profile-photo-button">
+            <input ref={photoInputRef} className="profile-photo-input" name="profilePhoto" type="file" accept="image/png,image/jpeg" onChange={handlePhotoSelection} />
+            <button className="profile-photo-field profile-photo-button" type="button" onClick={() => photoInputRef.current?.click()}>
               <Camera size={16} /> Change photo
-              <input name="profilePhoto" type="file" accept="image/png,image/jpeg" form="profile-information" />
-            </label>
+            </button>
+            {isPhotoUploading && <span className="profile-photo-uploading"><Loader2 size={14} /> Uploading photo…</span>}
+            {photoPreview && <span className="profile-photo-selected">Photo selected — save profile to apply</span>}
             <small>JPG or PNG (max 5MB)</small>
           </div>
         </div>
@@ -584,7 +607,7 @@ export default function Profile() {
             {saved && <p className="success">Profile saved.</p>}
             <div className="profile-save-bar">
               <button className="button ghost" type="reset">Cancel</button>
-              <button className="button primary" type="submit"><CheckCircle2 size={16} /> Save Profile</button>
+              <button className="button primary" type="submit" disabled={isPhotoUploading}>{isPhotoUploading ? <><Loader2 className="is-spinning" size={16} /> Uploading photo…</> : <><CheckCircle2 size={16} /> Save Profile</>}</button>
             </div>
           </form>
 

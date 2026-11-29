@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, HandHeart, HeartHandshake, Music2, Pause, Play, Sparkles, UsersRound } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Gift, Globe2, HandHeart, HeartHandshake, Mail, Music2, Pause, Play, ShoppingCart, Sparkles, UsersRound, X } from 'lucide-react';
 import PageHeroCarousel from '../components/EventHeroCarousel.jsx';
 import ModalTitle from '../components/ModalTitle.jsx';
 import { events, heroStats } from '../data/siteData.js';
@@ -195,7 +195,9 @@ const sponsorShowcaseSlides = [
 ];
 
 function SponsorCarousel({ sponsors }) {
+  const { tr } = useLanguage();
   const [activeSponsor, setActiveSponsor] = useState(null);
+  const [activeDetailTab, setActiveDetailTab] = useState('about');
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [isInteracting, setIsInteracting] = useState(false);
@@ -203,6 +205,30 @@ function SponsorCarousel({ sponsors }) {
   const supplementalSlides = sponsorShowcaseSlides.filter((slide) => !realSponsors.some((sponsor) => sponsor.id === slide.id));
   const visibleSponsors = [...realSponsors, ...supplementalSlides].slice(0, Math.max(8, realSponsors.length));
   const sponsorHasDetails = (sponsor) => Boolean(sponsor.name || sponsor.level || sponsor.note || sponsor.website);
+  const sponsorBenefits = (sponsor) => String(sponsor.benefits || 'Community support|Cultural programs|Family connections')
+    .split(/[|\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(0, 4);
+  const sponsorDisplayName = (sponsor) => {
+    const name = String(sponsor.name || '').trim();
+    const level = String(sponsor.level || '').trim();
+    return name.length > 3 ? name : level.length > 3 ? level : 'Community Partner';
+  };
+  const sponsorHeroImage = (sponsor) => sponsor.banner || sponsor.photo || '';
+  const sponsorContactDetails = (sponsor) => {
+    const website = String(sponsor.website || '').trim();
+    const email = String(sponsor.email || '').trim();
+    const websiteHref = website
+      ? (/^https?:\/\//i.test(website) ? website : `https://${website}`)
+      : 'https://kannadabharati.org';
+    return {
+      websiteHref,
+      websiteLabel: website ? website.replace(/^https?:\/\//i, '') : 'kannadabharati.org',
+      email: email || 'support@kannadabharati.org',
+      isSponsorWebsite: Boolean(website)
+    };
+  };
 
   const moveCarousel = (direction) => {
     setActiveIndex((current) => (current + direction + visibleSponsors.length) % visibleSponsors.length);
@@ -219,6 +245,11 @@ function SponsorCarousel({ sponsors }) {
     setActiveIndex(0);
   }, [activeIndex, visibleSponsors.length]);
 
+  useEffect(() => {
+    document.body.classList.toggle('sponsor-detail-open', Boolean(activeSponsor));
+    return () => document.body.classList.remove('sponsor-detail-open');
+  }, [activeSponsor]);
+
   if (!visibleSponsors.length) return null;
 
   const offsetFromActive = (index) => {
@@ -234,7 +265,10 @@ function SponsorCarousel({ sponsors }) {
       setActiveIndex(index);
       return;
     }
-    if (sponsorHasDetails(sponsor)) setActiveSponsor(sponsor);
+    if (sponsorHasDetails(sponsor)) {
+      setActiveDetailTab('about');
+      setActiveSponsor(sponsor);
+    }
   };
 
   return (
@@ -283,7 +317,7 @@ function SponsorCarousel({ sponsors }) {
                   <strong>{sponsor.name || sponsor.level || 'Community sponsor'}</strong>
                   {sponsor.level && sponsor.name && <small>{sponsor.level}</small>}
                 </span>
-                {index === activeIndex && hasDetails && <span className="home-sponsor-detail-cue">View details</span>}
+                {hasDetails && <span className="home-sponsor-detail-cue">View details <ChevronRight size={15} /></span>}
               </button>
             );
           })}
@@ -314,18 +348,59 @@ function SponsorCarousel({ sponsors }) {
       {activeSponsor && (
         <div className="sponsor-detail-modal" role="dialog" aria-modal="true" aria-label="Sponsor details" onClick={() => setActiveSponsor(null)}>
           <article className="sponsor-detail-card" onClick={(event) => event.stopPropagation()}>
-            <button className="sponsor-detail-close" type="button" onClick={() => setActiveSponsor(null)} aria-label="Close sponsor details">x</button>
-            <div className="sponsor-detail-image">
-              {activeSponsor.photo ? <img src={activeSponsor.photo} alt={activeSponsor.name || 'Sponsor logo'} /> : <Sparkles size={54} />}
+            <button className="sponsor-detail-close" type="button" onClick={() => setActiveSponsor(null)} aria-label="Close sponsor details"><X size={20} /></button>
+            <header className="sponsor-detail-hero">
+              {sponsorHeroImage(activeSponsor) && <img className="sponsor-detail-banner" src={sponsorHeroImage(activeSponsor)} alt="" aria-hidden="true" />}
+              <div className="sponsor-detail-image">
+                {activeSponsor.photo ? <img src={activeSponsor.photo} alt={activeSponsor.name || 'Sponsor logo'} /> : <Sparkles size={54} />}
+              </div>
+              <div className="sponsor-detail-copy">
+                {String(activeSponsor.level || '').trim().length > 3 && <span>{activeSponsor.level}</span>}
+                <ModalTitle matchText="Sponsor details">{sponsorDisplayName(activeSponsor)}</ModalTitle>
+                {activeSponsor.note && <p>{activeSponsor.note}</p>}
+              </div>
+            </header>
+            <div className="sponsor-detail-tabs" role="tablist" aria-label="Sponsor information">
+              <button className={activeDetailTab === 'about' ? 'is-active' : ''} type="button" role="tab" aria-selected={activeDetailTab === 'about'} onClick={() => setActiveDetailTab('about')}>{tr('About')}</button>
+              <button className={activeDetailTab === 'benefits' ? 'is-active' : ''} type="button" role="tab" aria-selected={activeDetailTab === 'benefits'} onClick={() => setActiveDetailTab('benefits')}>{tr('Benefits')}</button>
+              <button className={activeDetailTab === 'partnership' ? 'is-active' : ''} type="button" role="tab" aria-selected={activeDetailTab === 'partnership'} onClick={() => setActiveDetailTab('partnership')}>{tr('Our Partnership')}</button>
             </div>
-            <div className="sponsor-detail-copy">
-              {activeSponsor.level && <span>{activeSponsor.level}</span>}
-              <ModalTitle matchText="Sponsor details">{activeSponsor.name || 'Kannada Bharati sponsor'}</ModalTitle>
-              {activeSponsor.note && <p>{activeSponsor.note}</p>}
-              {activeSponsor.website && (
-                <a href={activeSponsor.website} target="_blank" rel="noreferrer">Visit sponsor</a>
-              )}
+            <div className="sponsor-detail-body">
+              <section>
+                {activeDetailTab === 'about' && <>
+                  <h3>{tr('About')} {sponsorDisplayName(activeSponsor)}</h3>
+                  <p>{activeSponsor.note || tr('A valued Kannada Bharati community partner.')}</p>
+                  <div className="sponsor-benefits">
+                    {sponsorBenefits(activeSponsor).map((benefit, index) => <span key={`${benefit}-${index}`}><Sparkles size={19} />{benefit}</span>)}
+                  </div>
+                </>}
+                {activeDetailTab === 'benefits' && <>
+                  <h3>{tr('Member benefits')}</h3>
+                  <p>{activeSponsor.benefitsIntro || 'Enjoy the benefits made available through this Kannada Bharati community partnership.'}</p>
+                  <div className="sponsor-benefit-list">
+                    {sponsorBenefits(activeSponsor).map((benefit, index) => <div key={`${benefit}-${index}`}><Sparkles size={18} /><span><strong>{benefit}</strong><small>Available for our community members.</small></span></div>)}
+                  </div>
+                </>}
+                {activeDetailTab === 'partnership' && <>
+                  <h3>Our partnership</h3>
+                  <p>{activeSponsor.partnershipText || activeSponsor.note || `${sponsorDisplayName(activeSponsor)} works alongside Kannada Bharati to strengthen cultural programs, community connections, and shared opportunities.`}</p>
+                  <div className="sponsor-partnership-note"><HeartHandshake size={20} /><span>Supporting Kannada Bharati’s programs, families, and cultural heritage.</span></div>
+                </>}
+              </section>
+              <aside className="sponsor-special-offer">
+                <Gift size={26} />
+                <h3>{activeSponsor.offerTitle || tr('Special Offer')}</h3>
+                <p>{activeSponsor.offerText || 'Discover the benefits our community partners share with Kannada Bharati members.'}</p>
+                <strong>{activeSponsor.couponCode || 'COMMUNITY'}</strong>
+              </aside>
             </div>
+            <footer className="sponsor-detail-footer">
+              <div>
+                <a href={sponsorContactDetails(activeSponsor).websiteHref} target="_blank" rel="noreferrer"><Globe2 size={18} />{sponsorContactDetails(activeSponsor).websiteLabel}</a>
+                <a href={`mailto:${sponsorContactDetails(activeSponsor).email}`}><Mail size={18} />{sponsorContactDetails(activeSponsor).email}</a>
+              </div>
+              <a className="sponsor-visit-link" href={sponsorContactDetails(activeSponsor).websiteHref} target="_blank" rel="noreferrer"><ShoppingCart size={19} />{sponsorContactDetails(activeSponsor).isSponsorWebsite ? tr('Visit Website') : tr('Contact us')} <ChevronRight size={18} /></a>
+            </footer>
           </article>
         </div>
       )}
@@ -363,6 +438,27 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    const refreshAboutContent = async () => {
+      try {
+        const content = normalizeAboutContent(await apiReadAboutContent());
+        setAboutContent(content);
+        writeJson('kb-about-content', content);
+      } catch {
+        setAboutContent(normalizeAboutContent(readJson('kb-about-content', defaultAboutContent)));
+      }
+    };
+    const handleStorage = (event) => {
+      if (event.key === 'kb-about-content') refreshAboutContent();
+    };
+    window.addEventListener('kb-data-change', refreshAboutContent);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('kb-data-change', refreshAboutContent);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
   const allEvents = dbEvents.length ? dbEvents : events;
   const calendarEvents = allEvents.map((event) => {
     const date = eventDateFor(event);
@@ -390,7 +486,9 @@ export default function Home() {
       text: t('paataCardText'),
       link: '/kannada-shaale',
       label: t('viewProgram'),
-      image: '/assets/classes/kannada-language-class.png'
+      image: '/assets/classes/kannada-language-class.png',
+      category: 'Cultural',
+      date: 'JAN 18'
     },
     {
       icon: Music2,
@@ -398,7 +496,9 @@ export default function Home() {
       text: t('culturalText'),
       link: '/classes',
       label: t('viewClasses'),
-      image: '/assets/culture-feature/classical-dance-feature.png'
+      image: '/assets/culture-feature/classical-dance-feature.png',
+      category: 'Education',
+      date: 'FEB 07'
     },
     {
       icon: UsersRound,
@@ -406,7 +506,9 @@ export default function Home() {
       text: t('eventsText'),
       link: '/events',
       label: t('viewEvents'),
-      image: '/assets/feature/events-feature.png'
+      image: '/assets/feature/events-feature.png',
+      category: 'Events',
+      date: 'MAR 15'
     },
     {
       icon: HandHeart,
@@ -414,15 +516,23 @@ export default function Home() {
       text: t('serviceText'),
       link: '/volunteer',
       label: t('joinIn'),
-      image: '/assets/feature/service-feature.png'
+      image: '/assets/feature/service-feature.png',
+      category: 'Service',
+      date: 'APR 12'
     }
   ];
   return (
-    <>
+    <main className="home-page">
       <PageHeroCarousel
         pageKey="home"
+        className="home-hero"
         eyebrow={t('homeEyebrow')}
-        title={t('homeTitle')}
+        title={
+          <>
+            <span>A cultural home for</span>
+            <span><em>Kannadigas</em> across Washington.</span>
+          </>
+        }
         text={t('homeText')}
         actions={[
           { label: t('exploreClasses'), href: '/classes' },
@@ -491,20 +601,31 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section feature-grid">
-        {featureCards.map(({ icon: Icon, title, text, link, label, image }) => (
-          <article key={title}>
-            <div className="feature-card-media">
-              <img src={image} alt="" />
-            </div>
-            <div className="feature-card-copy">
-              <Icon />
-              <h2>{title}</h2>
-              <p>{text}</p>
-              <Link to={link}>{label}</Link>
-            </div>
-          </article>
-        ))}
+      <section className="home-activities-section" aria-labelledby="home-activities-title">
+        <div className="home-activities-heading">
+          <div>
+            <p className="home-activities-eyebrow">Our Community</p>
+            <h2 id="home-activities-title">Events <em>&amp; Activities</em></h2>
+            <p>Celebrate culture, learn together, and be a part of our vibrant community.</p>
+          </div>
+          <Link className="home-activities-all" to="/events">View all events <ChevronRight size={16} /></Link>
+        </div>
+        <div className="home-activities-grid">
+          {featureCards.map(({ icon: Icon, title, text, link, label, image, category, date }) => (
+            <article className="home-activity-card" key={title}>
+              <div className="home-activity-image">
+                <img src={image} alt="" />
+                <span className="home-activity-date">{date}</span>
+              </div>
+              <div className="home-activity-copy">
+                <span className="home-activity-category"><Icon size={13} /> {category}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <Link to={link}>{label} <ChevronRight size={15} /></Link>
+              </div>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="section two-column home-calendar-section">
@@ -559,15 +680,17 @@ export default function Home() {
 
       {visibleSponsors.length > 0 && (
         <section className="section home-sponsors-section" aria-labelledby="home-sponsors-title">
+          <img className="home-sponsor-background" src="/assets/sponsor-showcase-karnataka-background.png" alt="" aria-hidden="true" />
+          <div className="home-sponsor-palace" aria-hidden="true" />
           <div className="home-sponsors-heading">
             <p className="eyebrow">Sponsors</p>
-            <h2 id="home-sponsors-title">Our community supporters</h2>
+            <h2 id="home-sponsors-title">Supporters</h2>
             <p>Recognizing the partners and families who help Kannada Bharati keep language, culture, and community programs moving.</p>
-            <span><HeartHandshake size={18} /> Sponsor showcase</span>
+            <Link className="home-sponsor-showcase-link" to="/donate"><HeartHandshake size={18} /> Sponsor Showcase <ChevronRight size={17} /></Link>
           </div>
           <SponsorCarousel sponsors={visibleSponsors} />
         </section>
       )}
-    </>
+    </main>
   );
 }

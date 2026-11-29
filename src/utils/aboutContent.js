@@ -34,24 +34,47 @@ export const defaultAboutContent = {
       name: 'Community Sponsors',
       level: 'Supporters',
       website: '',
+      email: '',
       note: 'Kannada Bharati thanks every family, donor, and partner who supports cultural programming.',
-      photo: '/assets/kannada-bharati-logo.png'
+      benefits: 'Community support|Cultural programs|Family connections',
+      benefitsIntro: '',
+      partnershipText: '',
+      offerTitle: '',
+      offerText: '',
+      couponCode: '',
+      photo: '/assets/kannada-bharati-logo.png',
+      banner: ''
     },
     {
       id: 'sponsor-cultural',
       name: 'Cultural Event Partners',
       level: 'Event Partner',
       website: '',
+      email: '',
       note: 'Partners helping us bring Kannada language, arts, food, and cultural celebrations to the community.',
-      photo: '/assets/kannada-bharati-logo.png'
+      benefits: 'Cultural celebrations|Community reach|Shared heritage',
+      benefitsIntro: '',
+      partnershipText: '',
+      offerTitle: '',
+      offerText: '',
+      couponCode: '',
+      photo: '/assets/kannada-bharati-logo.png',
+      banner: ''
     },
     {
       id: 'sponsor-education',
       name: 'Education Supporters',
       level: 'Paata Shaale Support',
       website: '',
+      email: '',
       note: 'Supporters who help children learn Kannada through classes, materials, and volunteer teaching.',
-      photo: '/assets/kannada-bharati-logo.png'
+      benefits: 'Student learning|Education support|Family participation',
+      benefitsIntro: '',
+      partnershipText: '',
+      offerTitle: '',
+      offerText: '',
+      couponCode: '',
+      photo: '/assets/kannada-bharati-logo.png',
     }
   ],
   pastCommittees: [
@@ -95,7 +118,7 @@ function normalizeRows(rows, defaults, fields) {
 export function normalizeAboutContent(content = {}) {
   return {
     currentCommittee: normalizeRows(content.currentCommittee, defaultAboutContent.currentCommittee, ['name', 'role', 'email', 'phone', 'bio', 'photo']),
-    sponsors: normalizeRows(content.sponsors, defaultAboutContent.sponsors, ['name', 'level', 'website', 'note', 'photo']),
+    sponsors: normalizeRows(content.sponsors, defaultAboutContent.sponsors, ['name', 'level', 'website', 'email', 'note', 'benefits', 'benefitsIntro', 'partnershipText', 'offerTitle', 'offerText', 'couponCode', 'photo', 'banner']),
     pastCommittees: normalizeRows(content.pastCommittees, defaultAboutContent.pastCommittees, ['term', 'title', 'members', 'photo'])
   };
 }

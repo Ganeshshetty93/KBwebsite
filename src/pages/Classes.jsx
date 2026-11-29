@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Languages, Music2, Palette, PersonStanding } from 'lucide-react';
 import PageHeroCarousel from '../components/EventHeroCarousel.jsx';
 import ClassCard from '../components/ClassCard.jsx';
 import { culturalClasses, paataShaaleLevels } from '../data/siteData.js';
@@ -6,6 +7,12 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 import { apiReadRecords } from '../utils/api.js';
 
 const filters = ['All', 'Language', 'Music', 'Dance', 'Arts'];
+const filterIcons = {
+  Language: Languages,
+  Music: Music2,
+  Dance: PersonStanding,
+  Arts: Palette
+};
 const fallbackClasses = [
   ...paataShaaleLevels.map((item) => ({
     ...item,
@@ -60,17 +67,23 @@ export default function Classes() {
       />
       <section className="section">
         <div className="section-toolbar">
-          <div className="filter-row">
-            {filters.map((item) => (
-              <button
-                key={item}
-                className={filter === item ? 'filter is-active' : 'filter'}
-                type="button"
-                onClick={() => setFilter(item)}
-              >
-                {item === 'All' ? t('all') : item === 'Language' ? t('language') : item === 'Music' ? t('music') : item === 'Dance' ? t('dance') : t('arts')}
-              </button>
-            ))}
+          <div className="filter-row classes-filter-row" role="tablist" aria-label="Filter classes by category">
+            {filters.map((item) => {
+              const Icon = filterIcons[item];
+              return (
+                <button
+                  key={item}
+                  className={filter === item ? 'filter is-active' : 'filter'}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === item}
+                  onClick={() => setFilter(item)}
+                >
+                  {Icon && <Icon size={18} aria-hidden="true" />}
+                  {item === 'All' ? t('all') : item === 'Language' ? t('language') : item === 'Music' ? t('music') : item === 'Dance' ? t('dance') : t('arts')}
+                </button>
+              );
+            })}
           </div>
         </div>
         <div className="class-grid">

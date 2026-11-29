@@ -5,6 +5,7 @@ import { CalendarDays, KeyRound, Mail, ShieldCheck, Smartphone, Sparkles, UsersR
 import { defaultAdminPath, hasAnyRole, isAdmin, setCurrentUser } from '../utils/storage.js';
 import { apiConfirmEmail, apiForgotPassword, apiGoogleLogin, apiLogin, apiResetPassword, apiSendTwoFactorCode, apiStartOtpLogin, apiStartPhoneOtpLogin, apiVerifyOtpLogin, apiVerifyPhoneOtpLogin, apiVerifyTwoFactorCode } from '../utils/api.js';
 import { cleanText, firstError, validateEmail, validatePassword, validatePhone } from '../utils/validation.js';
+import AppToast from '../components/AppToast.jsx';
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL || 'ganeshshetty93@gmail.com').toLowerCase();
@@ -40,6 +41,7 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [toast, setToast] = useState(null);
   const [loginMode, setLoginMode] = useState('password');
   const [otpLogin, setOtpLogin] = useState({ email: '', otpToken: '', code: '', sent: false, devCode: '' });
   const [phoneOtpLogin, setPhoneOtpLogin] = useState({ phone: '', otpToken: '', code: '', sent: false, devCode: '' });
@@ -47,6 +49,20 @@ export default function Login() {
   const googleTokenClientRef = useRef(null);
   const resetToken = searchParams.get('resetToken');
   const confirmToken = searchParams.get('confirmToken');
+
+  useEffect(() => {
+    if (error) setToast({ type: 'error', title: 'Sign-in issue', message: error });
+  }, [error]);
+
+  useEffect(() => {
+    if (notice) setToast({ type: 'success', title: 'Account update', message: notice });
+  }, [notice]);
+
+  function completeLogin(user) {
+    setCurrentUser(user);
+    setNotice('Login successful. Opening your account…');
+    window.setTimeout(() => navigate(loginDestination(user)), 450);
+  }
 
   function beginTwoFactor(result) {
     setTwoFactor({
@@ -80,8 +96,7 @@ export default function Login() {
         beginTwoFactor(result);
         return;
       }
-      setCurrentUser(result);
-      navigate(loginDestination(result));
+      completeLogin(result);
     } catch (loginError) {
       setError(loginError.message || 'Login failed.');
     }
@@ -133,8 +148,7 @@ export default function Login() {
         beginTwoFactor(result);
         return;
       }
-      setCurrentUser(result);
-      navigate(loginDestination(result));
+      completeLogin(result);
     } catch (otpError) {
       setError(otpError.message || 'OTP verification failed.');
     }
@@ -186,8 +200,7 @@ export default function Login() {
         beginTwoFactor(result);
         return;
       }
-      setCurrentUser(result);
-      navigate(loginDestination(result));
+      completeLogin(result);
     } catch (otpError) {
       setError(otpError.message || 'Phone OTP verification failed.');
     }
@@ -215,8 +228,7 @@ export default function Login() {
       }
       apiResetPassword({ token: resetToken, password: payload.password })
         .then((user) => {
-          setCurrentUser(user);
-          navigate(loginDestination(user));
+          completeLogin(user);
         })
         .catch((resetError) => setError(resetError.message || 'Password reset failed.'));
       return;
@@ -266,8 +278,7 @@ export default function Login() {
         provider: twoFactor.provider,
         code
       });
-      setCurrentUser(user);
-      navigate(loginDestination(user));
+      completeLogin(user);
     } catch (verifyError) {
       setError(verifyError.message || 'Verification failed.');
     }
@@ -317,8 +328,7 @@ export default function Login() {
               beginTwoFactor(user);
               return;
             }
-            setCurrentUser(user);
-            navigate(loginDestination(user));
+            completeLogin(user);
           } catch (googleError) {
             setError(googleError.message || 'Google login failed.');
           }
@@ -332,6 +342,7 @@ export default function Login() {
 
   return (
     <main className="account-page login-page">
+      <AppToast toast={toast} onClose={() => setToast(null)} />
       <section className="login-shell" aria-labelledby="login-title">
         <aside className="login-welcome">
           <img src="/assets/kannada-bharati-logo.png" alt="Kannada Bharati logo" />

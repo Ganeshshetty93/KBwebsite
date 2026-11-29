@@ -27,7 +27,7 @@ function googleFormEmbedUrl(url) {
 }
 
 export default function Volunteer() {
-  const { t } = useLanguage();
+  const { t, tr } = useLanguage();
   const [googleForm, setGoogleForm] = useState(() => normalizeGoogleForm(readJson('kb-volunteer-google-form', defaultVolunteerGoogleForm)));
   const [showGoogleForm, setShowGoogleForm] = useState(false);
   const isGoogleFormEnabled = Boolean(googleForm.enabled && googleForm.url);
@@ -72,24 +72,24 @@ export default function Volunteer() {
             {volunteerAreas.map((area) => <span key={area}>{area}</span>)}
           </div>
           <article className="volunteer-google-card">
-            <p className="eyebrow">Volunteer Registration</p>
-            <h3>Google Form registration</h3>
+            <p className="eyebrow">{tr('Volunteer Registration')}</p>
+            <h3>{tr('Google Form registration')}</h3>
             <p>Admins can enable a Google Form for formal volunteer registration. When it is not enabled, the registration action remains unavailable.</p>
             {isGoogleFormEnabled ? (
-              <button className="button primary" type="button" onClick={() => setShowGoogleForm(true)}>Open Google Form</button>
+              <button className="button primary" type="button" onClick={() => setShowGoogleForm(true)}>{tr('Open Google Form')}</button>
             ) : (
-              <button className="button primary" type="button" disabled>Google Form Disabled</button>
+              <button className="button primary" type="button" disabled>{tr('Google Form Disabled')}</button>
             )}
           </article>
         </div>
         <FormPanel
           type="volunteer"
-          submitLabel="Send Volunteer Interest"
+          submitLabel={tr('Send Volunteer Interest')}
           fields={[
-            { name: 'name', label: 'Name', required: true, placeholder: 'Your name' },
-            { name: 'email', label: 'Email', type: 'email', required: true, placeholder: 'you@example.com' },
-            { name: 'interest', label: 'Volunteer interest', type: 'select', required: true, options: volunteerAreas },
-            { name: 'message', label: 'Message', type: 'textarea', placeholder: 'Tell us how you would like to help' }
+            { name: 'name', label: tr('Name'), required: true, placeholder: tr('Your name') },
+            { name: 'email', label: t('email'), type: 'email', required: true, placeholder: 'you@example.com' },
+            { name: 'interest', label: tr('Volunteer interest'), type: 'select', required: true, options: volunteerAreas.map(tr) },
+            { name: 'message', label: tr('Message'), type: 'textarea', placeholder: tr('Tell us how you would like to help') }
           ]}
         />
       </section>
