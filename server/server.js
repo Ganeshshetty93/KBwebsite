@@ -13,7 +13,7 @@ import { submissionTables } from './tableMap.js';
 
 const app = express();
 const port = process.env.PORT || 4000;
-const adminEmail = (process.env.ADMIN_EMAIL || 'ganeshshetty93@gmail.com').toLowerCase();
+const adminEmail = (process.env.SUPER_ADMIN_EMAIL || process.env.ADMIN_EMAIL || 'ganeshshetty93@gmail.com').toLowerCase();
 const configuredJwtSecret = process.env.JWT_SECRET || '';
 if (process.env.NODE_ENV === 'production' && configuredJwtSecret.length < 32) {
   throw new Error('JWT_SECRET must be set to at least 32 characters in production.');
@@ -23,6 +23,8 @@ if (!configuredJwtSecret) {
   console.warn('JWT_SECRET is not set. A temporary development secret was generated; existing logins will expire when the server restarts.');
 }
 const googleClientId = process.env.GOOGLE_CLIENT_ID || process.env.VITE_GOOGLE_CLIENT_ID || process.env.Google__ClientId || '';
+const facebookClientId = process.env.FACEBOOK_CLIENT_ID || process.env.VITE_FACEBOOK_APP_ID || process.env.Facebook__ClientId || '';
+const facebookClientSecret = process.env.FACEBOOK_CLIENT_SECRET || process.env.Facebook__ClientSecret || '';
 const paypalClientId = process.env.PAYPAL_CLIENT_ID || process.env.PayPal__ClientId || '';
 const paypalClientSecret = process.env.PAYPAL_CLIENT_SECRET || process.env.PayPal__ClientSecret || '';
 const azureStorageConnectionString = process.env.AZURE_STORAGE_CONNECTION_STRING || process.env.StorageAccount || process.env.ConnectionStrings__StorageAccount || '';
@@ -1344,6 +1346,41 @@ async function readGoogleProfile({ accessToken, credential }) {
   return {
     email: String(profile.email).toLowerCase(),
     name: profile.name || [profile.given_name, profile.family_name].filter(Boolean).join(' ') || String(profile.email).split('@')[0]
+  };
+}
+
+async function readFacebookProfile({ accessToken }) {
+  if (!facebookClientId || !facebookClientSecret) {
+    const error = new Error('Facebook login is not configured.');
+    error.status = 500;
+    throw error;
+  }
+  if (!accessToken) {
+    const error = new Error('Facebook access token is required.');
+    error.status = 400;
+    throw error;
+  }
+
+  const appAccessToken = `${facebookClientId}|${facebookClientSecret}`;
+  const debug = await fetchJson(`https://graph.facebook.com/v21.0/debug_token?input_token=${encodeURIComponent(accessToken)}&access_token=${encodeURIComponent(appAccessToken)}`);
+  const tokenData = debug?.data;
+  if (!tokenData?.is_valid || String(tokenData.app_id || '') !== String(facebookClientId)) {
+    const error = new Error('Facebook token does not match this application.');
+    error.status = 401;
+    throw error;
+  }
+
+  const profile = await fetchJson(`https://graph.facebook.com/v21.0/me?fields=id,name,email&access_token=${encodeURIComponent(accessToken)}`);
+  if (!profile?.email) {
+    const error = new Error('Facebook did not provide an email address. Please grant email permission or use another login method.');
+    error.status = 401;
+    throw error;
+  }
+
+  return {
+    email: String(profile.email).toLowerCase(),
+    name: profile.name || String(profile.email).split('@')[0],
+    id: String(profile.id || '')
   };
 }
 
@@ -2953,6 +2990,63 @@ app.post('/api/auth/google', authRateLimit, asyncHandler(async (req, res) => {
     role: user.role
   });
 
+  res.json({ user: publicUser(user), token: tokenFor(user) });
+}));
+
+app.post('/api/auth/facebook', authRateLimit, asyncHandler(async (req, res) => {
+  const supabase = requireSupabase();
+  const facebookProfile = await readFacebookProfile({ accessToken: req.body.accessToken });
+  const roles = normalizeRoles(facebookProfile.email === adminEmail ? ['admin', 'superadmin'] : ['member']);
+
+  let userResult = await supabase
+    .from('kb_users')
+    .upsert({
+      email: facebookProfile.email,
+      name: facebookProfile.name,
+      role: primaryRole(roles),
+      roles,
+      email_confirmed: true,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'email' })
+    .select('*')
+    .single();
+
+  if (userResult.error && /roles|email_confirmed/i.test(userResult.error.message || '')) {
+    userResult = await supabase
+      .from('kb_users')
+      .upsert({
+        email: facebookProfile.email,
+        name: facebookProfile.name,
+        role: primaryRole(roles),
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'email' })
+      .select('*')
+      .single();
+  }
+
+  const { data: user, error: userError } = userResult;
+  if (userError) throw userError;
+
+  await saveExternalLogin({
+    email: user.email,
+    provider: 'Facebook',
+    provider_key: facebookProfile.id || facebookProfile.email,
+    display_name: facebookProfile.name || user.name
+  });
+
+  if (booleanValue(user.two_factor_enabled, false)) {
+    const providers = twoFactorProvidersFor(user);
+    if (!providers.length) {
+      return res.status(403).json({ error: 'Two-factor authentication is enabled, but no verified delivery method is available. Contact an administrator.' });
+    }
+    return res.json({
+      twoFactorRequired: true,
+      twoFactorToken: twoFactorTokenFor(user),
+      providers
+    });
+  }
+
+  await insertRecord('kb_logins', { email: user.email, role: user.role });
   res.json({ user: publicUser(user), token: tokenFor(user) });
 }));
 

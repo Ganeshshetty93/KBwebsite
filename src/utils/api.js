@@ -672,6 +672,17 @@ export async function apiGoogleLogin(payload) {
   return data.user;
 }
 
+export async function apiFacebookLogin(payload) {
+  const data = await request('/auth/facebook', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+
+  if (data.twoFactorRequired) return data;
+  localStorage.setItem('kb-auth-token', JSON.stringify(data.token));
+  return data.user;
+}
+
 export async function apiSendTwoFactorCode(payload) {
   return request('/auth/two-factor/send', {
     method: 'POST',

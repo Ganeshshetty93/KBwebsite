@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CalendarDays, KeyRound, Mail, ShieldCheck, Smartphone, Sparkles, UsersRound } from 'lucide-react';
 import { defaultAdminPath, hasAnyRole, isAdmin, setCurrentUser } from '../utils/storage.js';
-import { apiConfirmEmail, apiForgotPassword, apiGoogleLogin, apiLogin, apiResetPassword, apiSendTwoFactorCode, apiStartOtpLogin, apiStartPhoneOtpLogin, apiVerifyOtpLogin, apiVerifyPhoneOtpLogin, apiVerifyTwoFactorCode } from '../utils/api.js';
+import { apiConfirmEmail, apiFacebookLogin, apiForgotPassword, apiGoogleLogin, apiLogin, apiResetPassword, apiSendTwoFactorCode, apiStartOtpLogin, apiStartPhoneOtpLogin, apiVerifyOtpLogin, apiVerifyPhoneOtpLogin, apiVerifyTwoFactorCode } from '../utils/api.js';
 import { cleanText, firstError, validateEmail, validatePassword, validatePhone } from '../utils/validation.js';
 import AppToast from '../components/AppToast.jsx';
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+const facebookAppId = import.meta.env.VITE_FACEBOOK_APP_ID;
 const adminEmail = (import.meta.env.VITE_ADMIN_EMAIL || 'ganeshshetty93@gmail.com').toLowerCase();
 const staffRoles = ['welcomeDesk', 'teacher', 'volunteer', 'treasurer'];
 
@@ -28,6 +29,37 @@ function loadGoogleIdentityScript() {
     script.defer = true;
     script.onload = resolve;
     script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
+function loadFacebookSdk() {
+  if (!facebookAppId) return Promise.reject(new Error('Facebook login is not configured.'));
+  if (window.FB) return Promise.resolve(window.FB);
+
+  return new Promise((resolve, reject) => {
+    const scriptId = 'facebook-jssdk';
+    const initialize = () => {
+      if (!window.FB) {
+        reject(new Error('Facebook login could not be started.'));
+        return;
+      }
+      window.FB.init({ appId: facebookAppId, cookie: true, xfbml: false, version: 'v21.0' });
+      resolve(window.FB);
+    };
+    const existing = document.getElementById(scriptId);
+    if (existing) {
+      existing.addEventListener('load', initialize, { once: true });
+      existing.addEventListener('error', () => reject(new Error('Facebook login could not be started.')), { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.src = 'https://connect.facebook.net/en_US/sdk.js';
+    script.async = true;
+    script.defer = true;
+    script.onload = initialize;
+    script.onerror = () => reject(new Error('Facebook login could not be started.'));
     document.head.appendChild(script);
   });
 }
@@ -340,6 +372,32 @@ export default function Login() {
     }
   }
 
+  async function handleFacebookLogin() {
+    setError('');
+    try {
+      const facebook = await loadFacebookSdk();
+      facebook.login(async (response) => {
+        const accessToken = response?.authResponse?.accessToken;
+        if (!accessToken) {
+          setError('Facebook sign-in was cancelled or email permission was not granted.');
+          return;
+        }
+        try {
+          const user = await apiFacebookLogin({ accessToken });
+          if (user?.twoFactorRequired) {
+            beginTwoFactor(user);
+            return;
+          }
+          completeLogin(user);
+        } catch (facebookError) {
+          setError(facebookError.message || 'Facebook login failed.');
+        }
+      }, { scope: 'public_profile,email' });
+    } catch (facebookError) {
+      setError(facebookError.message || 'Facebook login could not be started.');
+    }
+  }
+
   return (
     <main className="account-page login-page">
       <AppToast toast={toast} onClose={() => setToast(null)} />
@@ -370,7 +428,7 @@ export default function Login() {
                   <span>G</span>
                   Google
                 </button>
-                <button className="social-button facebook" type="button" onClick={() => setError('Facebook login is not configured for this site yet.')}>
+                <button className="social-button facebook" type="button" onClick={handleFacebookLogin}>
                   <span>f</span>
                   Facebook
                 </button>
