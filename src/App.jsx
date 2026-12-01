@@ -10,7 +10,6 @@ import PageLoader from './components/PageLoader.jsx';
 const nav = [
   ['navAbout', '/about'],
   ['navClasses', '/classes'],
-  ['navPaata', '/kannada-shaale'],
   ['navEvents', '/events'],
   ['navVolunteer', '/volunteer'],
   ['navDonate', '/donate'],
@@ -35,6 +34,11 @@ const adminPageTitles = {
   '/admin/role-access': 'Roles & Access',
   '/admin/classes': 'Classes',
   '/admin/events': 'Content & Settings',
+  '/admin/event-settings': 'Event Settings',
+  '/admin/event-hero': 'Page Hero Photos',
+  '/admin/announcements': 'Announcements',
+  '/admin/about': 'About Us Content',
+  '/admin/paata-teachers': 'Paata Shaale Teachers',
   '/admin/teacher-allotments': 'Teacher Allotment',
   '/admin/fundraising': 'Fund Raising',
   '/admin/donations': 'Donations',
@@ -432,7 +436,11 @@ export default function App() {
 
   return (
     <div className={isAdminRoute ? 'site-shell is-admin-route' : 'site-shell'}>
-      <PageLoader active={routeLoading} />
+      <PageLoader
+        active={routeLoading}
+        variant={isAdminRoute ? 'dashboard' : 'default'}
+        label={isAdminRoute ? `Loading ${adminPageTitle}...` : 'Loading Kannada Bharati'}
+      />
       <header className={isAdminRoute ? 'site-header admin-site-header' : 'site-header'}>
         {isAdminRoute && (
           <Link className="admin-mobile-brand" to="/" aria-label="Kannada Bharati website">

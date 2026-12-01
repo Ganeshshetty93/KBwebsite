@@ -147,7 +147,16 @@ export default function AdminCreateForm({ type, onCreated }) {
       heading: cleanText(formData.get('registrationHeading')) || 'Registration',
       instructions: cleanText(formData.get('registrationInstructions')),
       confirmationMessage: cleanText(formData.get('registrationConfirmation')),
-      paymentMessage: cleanText(formData.get('paymentMessage'))
+      paymentMessage: cleanText(formData.get('paymentMessage')),
+      eventDetails: {
+        kannadaTitle: cleanText(formData.get('kannadaTitle')),
+        subtitle: cleanText(formData.get('subtitle')),
+        agenda: cleanText(formData.get('agenda')),
+        mealDetails: cleanText(formData.get('mealDetails')),
+        culturalProgram: cleanText(formData.get('culturalProgram')),
+        organizer: cleanText(formData.get('organizer')),
+        registrationCta: cleanText(formData.get('registrationCta')) || 'Register now'
+      }
     } : null;
     const priceMenuItems = priceRows
       .map((row, index) => ({
@@ -501,6 +510,24 @@ export default function AdminCreateForm({ type, onCreated }) {
           <label className="admin-checkbox"><input name="enableCheckIn" type="checkbox" /> Enable check-in</label>
           <label className="admin-checkbox"><input name="enableVolunteerDiscount" type="checkbox" /> Enable Volunteer discount</label>
         </div>
+      )}
+      {isEvent && (
+        <section className="admin-event-details-builder">
+          <div className="panel-mini-heading">
+            <span>Event poster & programme details</span>
+            <strong>Optional public information</strong>
+          </div>
+          <p className="admin-form-note">Add the programme details shown in your event flyer: Kannada title, meal, cultural programme, time slots, organiser and registration button wording.</p>
+          <div className="admin-form-grid">
+            <label>Kannada / poster title<input name="kannadaTitle" maxLength="120" placeholder="ಮಕರ ಸಂಕ್ರಾಂತಿ ಹಾಗೂ ಭಾರತ ಗಣರಾಜ್ಯೋತ್ಸವ" /></label>
+            <label>Short event subtitle<input name="subtitle" maxLength="180" placeholder="Celebrating harvest, harmony and the spirit of India" /></label>
+            <label>Meal or food details<input name="mealDetails" maxLength="220" placeholder="12:00 PM – 3:00 PM · South Indian banana leaf lunch" /></label>
+            <label>Cultural programme<input name="culturalProgram" maxLength="220" placeholder="3:00 PM – 6:00 PM · Dance, singing, drama and more" /></label>
+            <label>Organiser / contact<input name="organizer" maxLength="150" placeholder="Kannada Bharati Cultural Committee" /></label>
+            <label>Registration button text<input name="registrationCta" maxLength="48" defaultValue="Register now" placeholder="Register now" /></label>
+          </div>
+          <label>Programme schedule / agenda<textarea name="agenda" rows="5" maxLength="1400" placeholder={'One line per activity, for example:\n12:00 PM – 3:00 PM | Authentic South Indian lunch\n3:00 PM – 6:00 PM | Cultural programme\n6:00 PM | Community celebration'} /></label>
+        </section>
       )}
       {isEvent && (
         <div className="advanced-pricing-builder">

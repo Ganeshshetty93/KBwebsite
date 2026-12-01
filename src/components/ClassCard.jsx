@@ -21,6 +21,18 @@ function getClassImage(item) {
   return '/assets/classes/kannada-language-class.png';
 }
 
+function getRegistrationArtwork(item) {
+  const title = String(item.title || '').toLowerCase();
+  const category = String(item.category || '').toLowerCase();
+  if (title.includes('yakshagana')) return { src: '/assets/culture-feature/yakshagana-feature.png', position: '88% center' };
+  if (title.includes('bharatanatya') || title.includes('classical')) return { src: '/assets/culture-feature/classical-dance-feature.png', position: '84% center' };
+  if (title.includes('sandalwood')) return { src: '/assets/classes/sandalwood-dance-photo.png', position: '48% center' };
+  if (category.includes('dance')) return { src: '/assets/culture-feature/classical-dance-feature.png', position: '84% center' };
+  if (category.includes('music') || title.includes('music')) return { src: '/assets/culture-feature/music-traditions-feature.png', position: '58% center' };
+  if (title.includes('guitar')) return { src: '/assets/classes/guitar-class-photo.png', position: '48% center' };
+  return { src: getClassImage(item), position: 'center' };
+}
+
 function getFeeText(item) {
   const value = item.fee ?? item.registrationFee ?? item.price ?? item.donationAmount;
   if (value === null || value === undefined || value === '') return 'the listed donation/fee';
@@ -101,7 +113,7 @@ function buildMemberOptions(user) {
 
 export default function ClassCard({ item, registerSignal = 0 }) {
   const { tr } = useLanguage();
-  const [showDetails, setShowDetails] = useState(false);
+  const [activeModal, setActiveModal] = useState(null);
   const [showMemberRegister, setShowMemberRegister] = useState(false);
   const [selectedMember, setSelectedMember] = useState('');
   const [memberSaved, setMemberSaved] = useState(false);
@@ -113,6 +125,7 @@ export default function ClassCard({ item, registerSignal = 0 }) {
   const [memberSubmitting, setMemberSubmitting] = useState(false);
   const [registrationToast, setRegistrationToast] = useState(null);
   const classImage = getClassImage(item);
+  const registrationArtwork = getRegistrationArtwork(item);
   const registerUrl = `/register?program=${encodeURIComponent(item.title)}`;
   const feeText = getFeeText(item);
   const feeAmount = getFeeAmount(item);
@@ -121,12 +134,20 @@ export default function ClassCard({ item, registerSignal = 0 }) {
   const memberOptions = buildMemberOptions(user);
 
   function openMemberRegistration() {
-    setShowDetails(true);
+    setActiveModal('register');
     setShowGuestForm(false);
     setShowMemberRegister(true);
     setSelectedMember(memberOptions[0]?.value || '');
     setMemberError('');
     setMemberSaved(false);
+  }
+
+  function openGuestRegistration() {
+    setActiveModal('register');
+    setShowMemberRegister(false);
+    setShowGuestForm(true);
+    setGuestError('');
+    setGuestSaved(false);
   }
 
   function showRegistrationToast(type, title, message) {
@@ -198,7 +219,7 @@ export default function ClassCard({ item, registerSignal = 0 }) {
     try {
       await saveRegistration(record);
       setGuestSaved(true);
-      setShowDetails(false);
+      setActiveModal(null);
       showRegistrationToast('success', 'Guest registration submitted', 'We saved the registration and sent the email confirmation.');
     } catch (error) {
       const message = /already registered/i.test(error.message || '')
@@ -265,7 +286,7 @@ export default function ClassCard({ item, registerSignal = 0 }) {
       await saveRegistration(record);
       setMemberSaved(true);
       setShowGuestForm(false);
-      setShowDetails(false);
+      setActiveModal(null);
       showRegistrationToast('success', 'Registration submitted', 'We saved the class registration and sent the email confirmation.');
     } catch (error) {
       const message = /already registered/i.test(error.message || '')
@@ -296,7 +317,7 @@ export default function ClassCard({ item, registerSignal = 0 }) {
             <li><MapPin size={17} /> {item.location || 'Virtual Google Classroom'}</li>
           </ul>
           <div className="class-card-actions">
-            <button className="button secondary-dark" type="button" onClick={() => setShowDetails(true)}>
+            <button className="button secondary-dark" type="button" onClick={() => setActiveModal('details')}>
               {tr('Details')} <ArrowRight size={16} />
             </button>
             <button className="button compact" type="button" onClick={openMemberRegistration}>
@@ -306,88 +327,121 @@ export default function ClassCard({ item, registerSignal = 0 }) {
         </div>
       </article>
 
-      {showDetails && (
+      {activeModal && (
         <div className="popup-backdrop" role="presentation">
-          <div className="popup-panel class-detail-popup" role="dialog" aria-modal="true" aria-label={`${item.title} class details`}>
-            <button className="popup-close" type="button" aria-label="Close class details" onClick={() => setShowDetails(false)}>
+          <div className={`popup-panel class-detail-popup ${activeModal === 'register' ? 'class-registration-popup' : ''} ${activeModal === 'details' ? 'class-detail-themed' : ''}`} style={{ '--class-modal-art': `url("${registrationArtwork.src}")`, '--class-modal-art-position': registrationArtwork.position }} role="dialog" aria-modal="true" aria-label={`${item.title} ${activeModal === 'details' ? 'class details' : 'registration'}`}>
+            <button className="popup-close" type="button" aria-label="Close class modal" onClick={() => setActiveModal(null)}>
               <X size={20} />
             </button>
-            <div className="class-detail-hero">
-              <img src={classImage} alt={`${item.title} class`} />
-              <div>
-                <span>{item.category || 'Language'}</span>
-                <ModalTitle matchText="Class details">{item.title}</ModalTitle>
-                <p>{item.focus || `${item.title} classes for Kannada Bharati families and community learners.`}</p>
+            {activeModal === 'details' ? (
+              <>
+                <div className="class-detail-top">
+                  <div className="class-detail-hero">
+                    <img src={classImage} alt={`${item.title} class`} />
+                  </div>
+                  <div className="class-detail-summary">
+                  <div>
+                    <span>{item.category || 'Language'}</span>
+                    <ModalTitle matchText="Class details">{item.title}</ModalTitle>
+                    <p>{item.focus || `${item.title} classes for Kannada Bharati families and community learners.`}</p>
+                  </div>
+                    <div className="class-detail-grid">
+                      <article><span>Status</span><strong>{item.status || 'Open'}</strong></article>
+                      <article><span>Date</span><strong>{item.date || 'Sep 13, 2026 - Jun 20, 2027'}</strong></article>
+                      <article><span>Time</span><strong>{item.time || '-'}</strong></article>
+                      <article><span>Age</span><strong>{item.age || '-'}</strong></article>
+                      <article><span>Donation/Fee</span><strong>{feeText}</strong></article>
+                      <article><span>Location</span><strong>{item.location || 'Virtual Google Classroom'}</strong></article>
+                    </div>
+                  </div>
+                </div>
+                <section className="class-registration-process">
+                  <h3>{tr('Registration process')}</h3>
+                  <ol>
+                    <li>{tr('Submit Registration')}</li>
+                    <li>Open your registrations from your account</li>
+                    <li>Complete the secure PayPal payment of <strong>{feeText}</strong></li>
+                    <li>Receive registration and payment confirmation by email</li>
+                  </ol>
+                </section>
+                <div className="class-detail-actions">
+                  <button className="button secondary-dark" type="button" onClick={openMemberRegistration}>
+                    {tr('Register')}
+                  </button>
+                  <button className="button primary" type="button" onClick={openGuestRegistration}>
+                    {tr('Register as Guest')}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="class-registration-layout">
+                <aside className="class-registration-visual" aria-hidden="true">
+                  <span>{item.category || 'Kannada Bharati class'}</span>
+                </aside>
+                <div className="class-registration-content">
+                <div className="class-registration-modal-header">
+                  <span>{item.category || 'Class'} registration</span>
+                  <ModalTitle matchText="Register">Register for {item.title}</ModalTitle>
+                  <div className="class-registration-meta">
+                    <span><Clock size={18} /> {item.time || 'Schedule to be announced'}</span>
+                    <span><MapPin size={18} /> {item.location || 'Virtual Google Classroom'}</span>
+                    <span><strong>Fee</strong> {feeText}</span>
+                  </div>
+                </div>
+                <div className="class-detail-actions registration-type-actions">
+                  <button className={`button ${showMemberRegister ? 'primary' : 'secondary-dark'}`} type="button" onClick={openMemberRegistration}>
+                    {tr('Member registration')}
+                  </button>
+                  <button className={`button ${showGuestForm ? 'primary' : 'secondary-dark'}`} type="button" onClick={openGuestRegistration}>
+                    {tr('Register as Guest')}
+                  </button>
+                </div>
+                {showMemberRegister && (
+                  <form className="guest-registration-form member-registration-form" onSubmit={handleMemberSubmit}>
+                    <div className="notice-box">
+                      Need to add a new person? Update it in your <Link to="/admin/profile">account</Link>.
+                    </div>
+                    <label>
+                      Please select the member(s) to register <b>*</b>
+                      <select value={selectedMember} onChange={(event) => setSelectedMember(event.target.value)} required>
+                        <option value="">-- Please select --</option>
+                        {memberOptions.map((member) => (
+                          <option key={member.value} value={member.value}>{member.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {!user && <p className="fine-print">Please <Link to="/login">login</Link> or <Link to={registerUrl}>create an account</Link> before registering.</p>}
+                    {user && memberOptions.length === 1 && <p className="fine-print">Only self is available right now. Add spouse or children in your account profile to show them here.</p>}
+                    {memberError && <p className="form-error">{memberError}</p>}
+                    {memberSaved && <p className="success">Registration submitted. Admin will review and approve it before payment is completed.</p>}
+                    <button className="blue-submit submit-with-loader" type="submit" disabled={!user || memberSubmitting}>
+                      {memberSubmitting && <Loader2 className="spin-icon" size={17} aria-hidden="true" />}
+                      {memberSubmitting ? tr('Registering...') : tr('Register')}
+                    </button>
+                  </form>
+                )}
+                {showGuestForm && (
+                  <form className="guest-registration-form" onSubmit={handleGuestSubmit}>
+                    <h3>{tr('Guest Registration')}</h3>
+                    <div className="form-two">
+                      <label>First name <input name="firstName" required minLength="2" maxLength="40" /></label>
+                      <label>Last name <input name="lastName" required minLength="2" maxLength="40" /></label>
+                    </div>
+                    <label>Student / participant name <input name="studentName" maxLength="80" placeholder="Leave blank if same as parent" /></label>
+                    <div className="form-two">
+                      <label>Email <input name="email" type="email" required /></label>
+                      <label>Phone <input name="phone" type="tel" placeholder="425 555 0100" /></label>
+                    </div>
+                    {guestError && <p className="form-error">{guestError}</p>}
+                    {guestSaved && <p className="success">Guest registration submitted. Admin will review and approve it before payment is completed.</p>}
+                    <button className="button primary submit-with-loader" type="submit" disabled={guestSubmitting}>
+                      {guestSubmitting && <Loader2 className="spin-icon" size={17} aria-hidden="true" />}
+                      {guestSubmitting ? tr('Registering...') : tr('Submit Registration')}
+                    </button>
+                  </form>
+                )}
+                </div>
               </div>
-            </div>
-            <div className="class-detail-grid">
-              <article><span>Status</span><strong>{item.status || 'Open'}</strong></article>
-              <article><span>Date</span><strong>{item.date || 'Sep 13, 2026 - Jun 20, 2027'}</strong></article>
-              <article><span>Time</span><strong>{item.time || '-'}</strong></article>
-              <article><span>Age</span><strong>{item.age || '-'}</strong></article>
-              <article><span>Donation/Fee</span><strong>{feeText}</strong></article>
-              <article><span>Location</span><strong>{item.location || 'Virtual Google Classroom'}</strong></article>
-            </div>
-            <section className="class-registration-process">
-              <h3>{tr('Registration process')}</h3>
-              <ol>
-                <li>{tr('Submit Registration')}</li>
-                <li>Open your registrations from your account</li>
-                <li>Complete the secure PayPal payment of <strong>{feeText}</strong></li>
-                <li>Receive registration and payment confirmation by email</li>
-              </ol>
-            </section>
-            <div className="class-detail-actions">
-              <button className="button primary" type="button" onClick={openMemberRegistration}>
-                {tr('Register')}
-              </button>
-              <button className="button primary" type="button" onClick={() => { setShowGuestForm((value) => !value); setGuestError(''); }}>
-                {tr('Register as Guest')}
-              </button>
-            </div>
-            {showMemberRegister && (
-              <form className="guest-registration-form member-registration-form" onSubmit={handleMemberSubmit}>
-                <div className="notice-box">
-                  Need to add a new person? Update it in your <Link to="/admin/profile">account</Link>.
-                </div>
-                <label>
-                  Please select the member(s) to register <b>*</b>
-                  <select value={selectedMember} onChange={(event) => setSelectedMember(event.target.value)} required>
-                    <option value="">-- Please select --</option>
-                    {memberOptions.map((member) => (
-                      <option key={member.value} value={member.value}>{member.label}</option>
-                    ))}
-                  </select>
-                </label>
-                {!user && <p className="fine-print">Please <Link to="/login">login</Link> or <Link to={registerUrl}>create an account</Link> before registering.</p>}
-                {user && memberOptions.length === 1 && <p className="fine-print">Only self is available right now. Add spouse or children in your account profile to show them here.</p>}
-                {memberError && <p className="form-error">{memberError}</p>}
-                {memberSaved && <p className="success">Registration submitted. Admin will review and approve it before payment is completed.</p>}
-                <button className="blue-submit submit-with-loader" type="submit" disabled={!user || memberSubmitting}>
-                  {memberSubmitting && <Loader2 className="spin-icon" size={17} aria-hidden="true" />}
-                  {memberSubmitting ? tr('Registering...') : tr('Register')}
-                </button>
-              </form>
-            )}
-            {showGuestForm && (
-              <form className="guest-registration-form" onSubmit={handleGuestSubmit}>
-                <h3>{tr('Guest Registration')}</h3>
-                <div className="form-two">
-                  <label>First name <input name="firstName" required minLength="2" maxLength="40" /></label>
-                  <label>Last name <input name="lastName" required minLength="2" maxLength="40" /></label>
-                </div>
-                <label>Student / participant name <input name="studentName" maxLength="80" placeholder="Leave blank if same as parent" /></label>
-                <div className="form-two">
-                  <label>Email <input name="email" type="email" required /></label>
-                  <label>Phone <input name="phone" type="tel" placeholder="425 555 0100" /></label>
-                </div>
-                {guestError && <p className="form-error">{guestError}</p>}
-                {guestSaved && <p className="success">Guest registration submitted. Admin will review and approve it before payment is completed.</p>}
-                <button className="button primary submit-with-loader" type="submit" disabled={guestSubmitting}>
-                  {guestSubmitting && <Loader2 className="spin-icon" size={17} aria-hidden="true" />}
-                  {guestSubmitting ? tr('Registering...') : tr('Submit Registration')}
-                </button>
-              </form>
             )}
           </div>
         </div>

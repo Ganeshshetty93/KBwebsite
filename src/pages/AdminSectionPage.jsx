@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
-import { BellRing, BookOpen, Building2, CalendarDays, CheckCircle, ChevronRight, ClipboardCheck, Clock3, CloudUpload, Copy, CreditCard, Download, Drama, Edit3, ExternalLink, Eye, FileSpreadsheet, FileText, Gamepad2, Globe2, GraduationCap, HandCoins, ImagePlus, Lamp, Link2, ListChecks, Loader2, Mail, MapPin, Megaphone, Monitor, MoreHorizontal, Palette, Phone, Plus, Printer, ReceiptText, RefreshCw, Save, Search, Send, Shield, Smartphone, Sparkles, Trash2, TrendingUp, UserRound, UserPlus, UsersRound, X } from 'lucide-react';
+import { BellRing, BookOpen, Building2, CalendarDays, CheckCircle, ChevronRight, ClipboardCheck, Clock3, CloudUpload, Copy, CreditCard, Download, Drama, Edit3, ExternalLink, Eye, FileSpreadsheet, FileText, Gamepad2, Globe2, GraduationCap, HandCoins, ImagePlus, Lamp, Link2, ListChecks, Loader2, Mail, MapPin, Megaphone, Monitor, MoreHorizontal, Music, Palette, Phone, Plus, Printer, ReceiptText, RefreshCw, Save, Search, Send, Shield, Smartphone, Sparkles, Trash2, TrendingUp, UserRound, UserPlus, UsersRound, X } from 'lucide-react';
 import AdminCreateForm from '../components/AdminCreateForm.jsx';
 import ContentSettingsNav, { contentSettingsTitles } from '../components/ContentSettingsNav.jsx';
 import DatePicker from '../components/DatePicker.jsx';
@@ -11,6 +11,7 @@ import { culturalClasses, events, paataShaaleLevels } from '../data/siteData.js'
 import { adminPageCatalog, appendAdminRecordAsync, appendRecord, builtInAssignableRoles, canAccessAdminPath, customRoleAccessForPath, defaultAdminPath, getAllowedFieldKeysForPath, getAssignableRoles, getCurrentUser, hasAnyRole, isAdmin, normalizeRoleId, readJson, setCurrentUser, writeJson } from '../utils/storage.js';
 import { defaultAboutContent, normalizeAboutContent } from '../utils/aboutContent.js';
 import { defaultPaataTeachers, normalizePaataTeachers } from '../utils/paataTeachers.js';
+import { defaultVolunteerProfiles, normalizeVolunteerProfiles } from '../utils/volunteerProfiles.js';
 import {
   apiAdminDashboard,
   apiAppendRecord,
@@ -339,7 +340,7 @@ function openPrintableTable(title, rows, columns) {
   popup.print();
 }
 
-function AdminTable({ title, rows, columns, filters = [], emptyText = 'No records yet.', action, pageSize = 10 }) {
+function AdminTable({ title, rows, columns, filters = [], emptyText = 'No records yet.', action, pageSize = 10, className = '' }) {
   const { tr } = useLanguage();
   const location = useLocation();
   const allowedFieldKeys = getAllowedFieldKeysForPath(getCurrentUser(), location.pathname);
@@ -428,7 +429,7 @@ function AdminTable({ title, rows, columns, filters = [], emptyText = 'No record
   ];
 
   return (
-    <section className="admin-page-panel">
+    <section className={`admin-page-panel admin-table-panel ${className}`.trim()}>
       <div className="admin-page-panel-heading">
         <h2>{tr(title)}</h2>
         <div>
@@ -492,7 +493,7 @@ function AdminTable({ title, rows, columns, filters = [], emptyText = 'No record
           </tbody>
         </table>
       </div>
-      {visibleRows.length > rowsPerPage && (
+      {visibleRows.length > 0 && (
         <div className="admin-pagination" aria-label={`${title} pagination`}>
           <span>
             {tr('Showing')} {pageStart + 1}-{Math.min(pageStart + rowsPerPage, visibleRows.length)} {tr('of')} {visibleRows.length}
@@ -2182,7 +2183,16 @@ function AdminEditModal({ kind, row, eventTypes = [], recurrences = [], onClose,
           heading: cleanText(data.registrationHeading) || 'Registration',
           instructions: cleanText(data.registrationInstructions),
           confirmationMessage: cleanText(data.registrationConfirmation),
-          paymentMessage: cleanText(data.paymentMessage)
+          paymentMessage: cleanText(data.paymentMessage),
+          eventDetails: {
+            kannadaTitle: cleanText(data.kannadaTitle),
+            subtitle: cleanText(data.subtitle),
+            agenda: cleanText(data.agenda),
+            mealDetails: cleanText(data.mealDetails),
+            culturalProgram: cleanText(data.culturalProgram),
+            organizer: cleanText(data.organizer),
+            registrationCta: cleanText(data.registrationCta) || 'Register now'
+          }
         }
       };
     } else if (kind === 'class') {
@@ -2289,7 +2299,10 @@ function AdminEditModal({ kind, row, eventTypes = [], recurrences = [], onClose,
         name: cleanText(data.name),
         email: cleanText(data.email).toLowerCase(),
         interest: cleanText(data.interest),
-        message: cleanText(data.message)
+        message: cleanText(data.message),
+        phone: cleanText(data.phone),
+        role: cleanText(data.role),
+        status: cleanText(data.status) || 'Pending approval'
       };
     } else if (kind === 'expense') {
       if (!cleanText(data.title)) {
@@ -2357,6 +2370,18 @@ function AdminEditModal({ kind, row, eventTypes = [], recurrences = [], onClose,
                 <label className="admin-checkbox"><input name="enableVolunteerDiscount" type="checkbox" defaultChecked={Boolean(row.enableVolunteerDiscount)} /> Volunteer discount</label>
               </div>
               <label>Description<textarea name="body" defaultValue={row.body || ''} /></label>
+              <section className="admin-event-details-builder">
+                <div className="panel-mini-heading"><span>Event poster & programme details</span><strong>Public event information</strong></div>
+                <div className="admin-form-grid">
+                  <label>Kannada / poster title<input name="kannadaTitle" defaultValue={row.registrationInfo?.eventDetails?.kannadaTitle || row.registration_info?.eventDetails?.kannadaTitle || row.kannadaTitle || ''} /></label>
+                  <label>Short event subtitle<input name="subtitle" defaultValue={row.registrationInfo?.eventDetails?.subtitle || row.registration_info?.eventDetails?.subtitle || ''} /></label>
+                  <label>Meal or food details<input name="mealDetails" defaultValue={row.registrationInfo?.eventDetails?.mealDetails || row.registration_info?.eventDetails?.mealDetails || ''} /></label>
+                  <label>Cultural programme<input name="culturalProgram" defaultValue={row.registrationInfo?.eventDetails?.culturalProgram || row.registration_info?.eventDetails?.culturalProgram || ''} /></label>
+                  <label>Organiser / contact<input name="organizer" defaultValue={row.registrationInfo?.eventDetails?.organizer || row.registration_info?.eventDetails?.organizer || ''} /></label>
+                  <label>Registration button text<input name="registrationCta" defaultValue={row.registrationInfo?.eventDetails?.registrationCta || row.registration_info?.eventDetails?.registrationCta || 'Register now'} /></label>
+                </div>
+                <label>Programme schedule / agenda<textarea name="agenda" rows="5" defaultValue={row.registrationInfo?.eventDetails?.agenda || row.registration_info?.eventDetails?.agenda || ''} placeholder="One activity per line, with its time and details." /></label>
+              </section>
               <div className="admin-form-grid">
                 <label>Registration heading<input name="registrationHeading" defaultValue={row.registrationInfo?.heading || 'Registration'} /></label>
                 <label>Registration instructions<textarea name="registrationInstructions" defaultValue={row.registrationInfo?.instructions || ''} /></label>
@@ -2461,6 +2486,9 @@ function AdminEditModal({ kind, row, eventTypes = [], recurrences = [], onClose,
                 <label>Name<input name="name" defaultValue={row.name || ''} /></label>
                 <label>Email<input name="email" type="email" defaultValue={row.email || ''} required /></label>
                 <label>Volunteer interest<input name="interest" defaultValue={row.interest || ''} /></label>
+                <label>Phone<input name="phone" defaultValue={row.phone || ''} /></label>
+                <label>Role<select name="role" defaultValue={row.role || 'Volunteer'}><option>Volunteer</option><option>Coordinator</option><option>Event Support</option><option>Teaching Support</option></select></label>
+                <label>Approval status<select name="status" defaultValue={row.status || 'Pending approval'}><option>Pending approval</option><option>Approved</option><option>Declined</option></select></label>
               </div>
               <label>Message<textarea name="message" defaultValue={row.message || ''} rows={5} /></label>
             </>
@@ -2958,6 +2986,107 @@ function PaataTeacherEditor({ teachers, setTeachers, onSave, saving, notice, err
   );
 }
 
+function VolunteerDirectoryEditor({ profiles, setProfiles, onSave, saving, notice, error }) {
+  const [editingId, setEditingId] = useState('');
+  const [draft, setDraft] = useState({ id: '', name: '', role: 'Volunteer', note: '', email: '', phone: '', photo: '' });
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [editorOpen, setEditorOpen] = useState(false);
+
+  function resetDraft() {
+    setEditingId('');
+    setDraft({ id: '', name: '', role: 'Volunteer', note: '', email: '', phone: '', photo: '' });
+    setUploadError('');
+    setEditorOpen(false);
+  }
+
+  async function uploadProfilePhoto(file) {
+    if (!file || file.size === 0) return;
+    const imageError = validateImageFile(file);
+    if (imageError) {
+      setUploadError(imageError);
+      return;
+    }
+    setUploading(true);
+    setUploadError('');
+    try {
+      const dataUrl = await readFileAsDataUrl(file);
+      let photo = dataUrl;
+      try {
+        const uploaded = await apiUploadFile({ dataUrl, fileName: file.name, container: 'assets', directory: 'volunteers' });
+        photo = uploaded.url || dataUrl;
+      } catch {
+        // Keep the compressed local image so the profile is still usable when upload storage is unavailable.
+      }
+      setDraft((current) => ({ ...current, photo }));
+    } catch {
+      setUploadError('Could not read this image. Please choose another photo.');
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function submitProfile(event) {
+    event.preventDefault();
+    const id = editingId || `volunteer-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const profile = { ...draft, id };
+    setProfiles((current) => editingId
+      ? current.map((item) => item.id === editingId ? profile : item)
+      : [...current, profile]);
+    resetDraft();
+  }
+
+  return (
+    <section className="admin-page-panel volunteer-directory-editor">
+      <div className="admin-page-panel-heading">
+        <div><h2>Public volunteer directory</h2><p>Approved volunteers are shown on the Volunteer page after saving.</p></div>
+        <div className="admin-header-actions">
+          <button className="button secondary" type="button" onClick={() => { setEditingId(''); setDraft({ id: '', name: '', role: 'Volunteer', note: '', email: '', phone: '', photo: '' }); setUploadError(''); setEditorOpen(true); }}><Plus size={16} /> Add volunteer</button>
+          <button className="button primary" type="button" onClick={() => onSave()} disabled={saving}><Save size={16} /> {saving ? 'Publishing...' : 'Publish directory'}</button>
+        </div>
+      </div>
+      {notice && <p className="success">{notice}</p>}
+      {error && !/unknown setting/i.test(error) && <p className="form-error">{error}</p>}
+      <div className="about-admin-directory-table">
+        {profiles.map((profile) => (
+          <article className="about-admin-directory-row" key={profile.id}>
+            <div className="about-admin-directory-photo">{profile.photo ? <img src={profile.photo} alt={profile.name} /> : <UserRound size={24} />}</div>
+            <div className="about-admin-directory-main"><strong>{profile.name || 'Unnamed volunteer'}</strong><span>{profile.role || 'Volunteer'}</span><p>{profile.email || profile.phone}</p></div>
+            <div className="about-admin-directory-actions">
+              <button className="icon-button table-icon-button" type="button" title="Edit" aria-label="Edit" onClick={() => { setEditingId(profile.id); setDraft(profile); setUploadError(''); setEditorOpen(true); }}><Edit3 size={15} /></button>
+              <button className="icon-button table-icon-button danger" type="button" title="Remove" aria-label="Remove" onClick={() => setProfiles((current) => current.filter((item) => item.id !== profile.id))}><Trash2 size={15} /></button>
+            </div>
+          </article>
+        ))}
+      </div>
+      {editorOpen && createPortal(<div className="popup-backdrop volunteer-profile-backdrop" role="presentation" onClick={resetDraft}>
+        <div className="popup-panel volunteer-profile-modal" role="dialog" aria-modal="true" aria-label={editingId ? 'Edit volunteer' : 'Add volunteer'} onClick={(event) => event.stopPropagation()}>
+          <button className="popup-close" type="button" aria-label="Close volunteer editor" onClick={resetDraft}><X size={20} /></button>
+          <form className="admin-create-form" onSubmit={submitProfile}>
+            <ModalTitle>{editingId ? 'Edit volunteer' : 'Add volunteer'}</ModalTitle>
+            <p className="admin-form-note">Add the profile details that will appear in the public volunteer directory.</p>
+            {uploadError && <p className="form-error">{uploadError}</p>}
+            <div className="admin-form-grid">
+              <label>Name<input value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} required /></label>
+              <label>Role<input value={draft.role} onChange={(event) => setDraft((current) => ({ ...current, role: event.target.value }))} placeholder="Volunteer Coordinator" /></label>
+              <label>Email<input type="email" value={draft.email} onChange={(event) => setDraft((current) => ({ ...current, email: event.target.value }))} /></label>
+              <label>Phone<input value={draft.phone} onChange={(event) => setDraft((current) => ({ ...current, phone: event.target.value }))} /></label>
+              <label>Profile image URL<input value={draft.photo} onChange={(event) => setDraft((current) => ({ ...current, photo: event.target.value }))} placeholder="https://..." /></label>
+              <label>Upload profile image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => uploadProfilePhoto(event.target.files?.[0])} disabled={uploading} />{uploading && <small>Uploading image…</small>}</label>
+            </div>
+            {draft.photo && <div className="volunteer-profile-upload-preview"><img src={draft.photo} alt={draft.name || 'Volunteer preview'} /><button className="button secondary" type="button" onClick={() => setDraft((current) => ({ ...current, photo: '' }))}>Remove image</button></div>}
+            <label>Short description<textarea rows={4} value={draft.note} onChange={(event) => setDraft((current) => ({ ...current, note: event.target.value }))} /></label>
+            <div className="paata-teacher-form-actions">
+              <button className="button secondary" type="button" onClick={resetDraft}>Cancel</button>
+              <button className="button primary" type="submit">{editingId ? 'Update volunteer' : 'Create volunteer'}</button>
+            </div>
+          </form>
+        </div>
+      </div>, document.body)}
+    </section>
+  );
+}
+
 function useAdminData() {
   const initialAnnouncements = withAnnouncementKeys(readJson('kb-announcement-submissions', seedAnnouncements));
   if (initialAnnouncements.changed) writeJson('kb-announcement-submissions', initialAnnouncements.rows);
@@ -3021,6 +3150,27 @@ function useAdminData() {
     };
   }, [refreshKey]);
 
+  // Payments, approvals, and edits can be completed in another tab or by a
+  // different administrator. Re-read the server state while this dashboard is
+  // visible so the status shown here remains authoritative.
+  useEffect(() => {
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        setRefreshKey((key) => key + 1);
+      }
+    };
+
+    const intervalId = window.setInterval(refreshWhenVisible, 30000);
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, []);
+
   return { dashboard, setDashboard, refresh: () => setRefreshKey((key) => key + 1) };
 }
 
@@ -3036,6 +3186,7 @@ export default function AdminSectionPage({ view }) {
   const [expenseSubmitting, setExpenseSubmitting] = useState(false);
   const [expenseQuery, setExpenseQuery] = useState('');
   const [expenseReceiptName, setExpenseReceiptName] = useState('');
+  const [expenseFormOpen, setExpenseFormOpen] = useState(false);
   const [announcementError, setAnnouncementError] = useState('');
   const [announcementSaved, setAnnouncementSaved] = useState(false);
   const [siteMessage, setSiteMessage] = useState(() => readJson('kb-site-message', { enabled: false, title: '', message: '', ctaText: '', ctaUrl: '' }));
@@ -3069,6 +3220,10 @@ export default function AdminSectionPage({ view }) {
   const [paataTeachersSaving, setPaataTeachersSaving] = useState(false);
   const [paataTeachersNotice, setPaataTeachersNotice] = useState('');
   const [paataTeachersError, setPaataTeachersError] = useState('');
+  const [volunteerProfiles, setVolunteerProfiles] = useState(() => normalizeVolunteerProfiles(readJson('kb-volunteer-profiles', defaultVolunteerProfiles)));
+  const [volunteerProfilesSaving, setVolunteerProfilesSaving] = useState(false);
+  const [volunteerProfilesNotice, setVolunteerProfilesNotice] = useState('');
+  const [volunteerProfilesError, setVolunteerProfilesError] = useState('');
   const [roleDefinitions, setRoleDefinitions] = useState(() => readJson('kb-role-definitions', []));
   const [roleAccessNotice, setRoleAccessNotice] = useState('');
   const [roleAccessError, setRoleAccessError] = useState('');
@@ -3132,6 +3287,7 @@ export default function AdminSectionPage({ view }) {
   const [studentViewTab, setStudentViewTab] = useState('registrations');
   const [studentViewSelectedName, setStudentViewSelectedName] = useState('');
   const [teacherDirectoryQuery, setTeacherDirectoryQuery] = useState('');
+  const [teacherClassTab, setTeacherClassTab] = useState('overview');
   const [dashboardMode, setDashboardMode] = useState('community');
   const [dashboardRegistrationTab, setDashboardRegistrationTab] = useState('all');
   const [dashboardRegistrationType, setDashboardRegistrationType] = useState('all');
@@ -3564,6 +3720,20 @@ export default function AdminSectionPage({ view }) {
     return () => {
       ignore = true;
     };
+  }, [view]);
+
+  useEffect(() => {
+    if (view !== 'volunteer-interest') return;
+    let ignore = false;
+    apiReadSiteSetting('volunteer-profiles')
+      .then((rows) => {
+        if (ignore) return;
+        const normalized = normalizeVolunteerProfiles(rows);
+        setVolunteerProfiles(normalized);
+        writeJson('kb-volunteer-profiles', normalized);
+      })
+      .catch(() => {});
+    return () => { ignore = true; };
   }, [view]);
 
   useEffect(() => {
@@ -4802,6 +4972,59 @@ export default function AdminSectionPage({ view }) {
     }
   }
 
+  async function handleVolunteerProfilesSave(nextProfiles = volunteerProfiles) {
+    setVolunteerProfilesError('');
+    setVolunteerProfilesNotice('');
+    const cleaned = normalizeVolunteerProfiles(nextProfiles)
+      .filter((profile) => profile.name || profile.role || profile.note || profile.email || profile.phone || profile.photo);
+    const validationError = firstError([
+      cleaned.some((profile) => !profile.name) ? 'Each volunteer profile needs a name.' : '',
+      cleaned.some((profile) => profile.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)) ? 'Enter a valid volunteer email.' : ''
+    ]);
+    if (validationError) {
+      setVolunteerProfilesError(validationError);
+      return false;
+    }
+
+    setVolunteerProfilesSaving(true);
+    setVolunteerProfiles(cleaned);
+    writeJson('kb-volunteer-profiles', cleaned);
+    window.dispatchEvent(new Event('kb-data-change'));
+    try {
+      const saved = await apiSaveSiteSetting('volunteer-profiles', cleaned);
+      const normalized = normalizeVolunteerProfiles(saved || cleaned);
+      setVolunteerProfiles(normalized);
+      writeJson('kb-volunteer-profiles', normalized);
+      setVolunteerProfilesNotice('Volunteer directory saved.');
+      window.dispatchEvent(new Event('kb-data-change'));
+      return true;
+    } catch (error) {
+      setVolunteerProfilesError(error.message || 'Could not save volunteer directory.');
+      return false;
+    } finally {
+      setVolunteerProfilesSaving(false);
+    }
+  }
+
+  async function approveVolunteerRequest(row) {
+    await saveEditedRecord('volunteer', row, {
+      status: 'Approved',
+      approvedAt: new Date().toISOString()
+    });
+    const email = cleanText(row.email).toLowerCase();
+    if (!email || volunteerProfiles.some((profile) => profile.email === email)) return;
+    const nextProfiles = [...volunteerProfiles, {
+      id: `volunteer-${Date.now()}`,
+      name: cleanText(row.name),
+      role: cleanText(row.interest) || 'Volunteer',
+      note: cleanText(row.message),
+      email,
+      phone: cleanText(row.phone),
+      photo: ''
+    }];
+    await handleVolunteerProfilesSave(nextProfiles);
+  }
+
   function updateVolunteerGoogleFormDraft(patch) {
     setSettingsSaved(false);
     setSettingsError('');
@@ -4955,6 +5178,14 @@ export default function AdminSectionPage({ view }) {
             <div><small>Approved / Paid</small><strong>{approvedExpenseCount}</strong></div>
           </article>
         </section>
+        <section className="expense-reference-launch-panel">
+          <div><span className="eyebrow">Volunteer expenses</span><h2>Submit a new expense</h2><p>Add a receipt, reimbursement details, and category for review.</p></div>
+          <button className="button primary" type="button" onClick={() => { setExpenseError(''); setExpenseSaved(false); setExpenseReceiptName(''); setExpenseFormOpen(true); }}><ReceiptText size={18} /> Submit expense</button>
+        </section>
+        {expenseFormOpen && createPortal(
+          <div className="popup-backdrop expense-submission-backdrop" role="presentation">
+            <div className="popup-panel expense-submission-modal" role="dialog" aria-modal="true" aria-label="Submit a new expense">
+              <button className="popup-close" type="button" aria-label="Close expense submission" onClick={() => setExpenseFormOpen(false)}><X size={20} /></button>
         <form className="expense-reference-form" onSubmit={handleExpenseSubmit}>
           <header className="expense-reference-form-title"><ReceiptText size={27} /><h2>Submit a new expense</h2></header>
           <div className="expense-reference-fields">
@@ -4994,6 +5225,10 @@ export default function AdminSectionPage({ view }) {
           {expenseError && <p className="form-error">{expenseError}</p>}
           {expenseSaved && <p className="success">Expense submitted for admin review.</p>}
         </form>
+            </div>
+          </div>,
+          document.body
+        )}
         <section className="expense-reference-list">
           <header>
             <div><ListChecks size={25} /><h2>My expense submissions</h2></div>
@@ -5998,19 +6233,32 @@ export default function AdminSectionPage({ view }) {
   if (view === 'volunteer-interest') {
     return (
       <>
-        <PageHeader area="Volunteer Interest" title="Volunteer submissions" />
+        <PageHeader area="Volunteer Interest" title="Volunteer requests & directory" />
         <AdminTable
           title="Volunteer submissions"
           rows={volunteers}
           emptyText="No volunteer interest records yet."
-          filters={[{ key: 'interest', label: 'Interest', options: uniqueOptions(volunteers, 'interest') }]}
+          filters={[
+            { key: 'interest', label: 'Interest', options: uniqueOptions(volunteers, 'interest') },
+            { key: 'status', label: 'Approval status', options: uniqueOptions(volunteers, 'status') }
+          ]}
           columns={[
             { key: 'createdAt', label: 'Created on' },
             { key: 'name', label: 'Name' },
             { key: 'email', label: 'Email' },
             { key: 'interest', label: 'Volunteer interest' },
+            { key: 'status', label: 'Status' },
             { key: 'message', label: 'Message' },
-            { key: 'actions', label: 'Actions', render: (row) => <AdminRecordActions kind="volunteer" row={row} /> }
+            { key: 'actions', label: 'Actions', render: (row) => (
+              <TableActionMenu
+                primary={/approved/i.test(row.status || '') ? <span className="confirmed-badge">Approved</span> : <button className="mini-action-link primary" type="button" onClick={() => approveVolunteerRequest(row)}><CheckCircle size={15} /> Approve</button>}
+                items={[
+                  !/approved/i.test(row.status || '') && { label: 'Approve request', icon: <CheckCircle size={15} />, onClick: () => approveVolunteerRequest(row) },
+                  { label: 'Edit request', icon: <Edit3 size={15} />, onClick: () => setEditRecord({ kind: 'volunteer', row }) },
+                  { label: 'Delete request', icon: <Trash2 size={15} />, danger: true, onClick: () => deleteAdminRecord('volunteer', row) }
+                ].filter(Boolean)}
+              />
+            ) }
           ]}
         />
         {editRecord?.kind === 'volunteer' && (
@@ -6021,6 +6269,14 @@ export default function AdminSectionPage({ view }) {
             onSave={(patch) => saveEditedRecord('volunteer', editRecord.row, patch)}
           />
         )}
+        <VolunteerDirectoryEditor
+          profiles={volunteerProfiles}
+          setProfiles={setVolunteerProfiles}
+          onSave={handleVolunteerProfilesSave}
+          saving={volunteerProfilesSaving}
+          notice={volunteerProfilesNotice}
+          error={volunteerProfilesError}
+        />
       </>
     );
   }
@@ -6211,28 +6467,50 @@ export default function AdminSectionPage({ view }) {
         : 'No event registrations yet.';
     const eventTypeFilterOptions = eventTypes.filter((item) => String(item).toLowerCase() !== 'classroom');
     const registrationColumns = [
-      { key: 'slNo', label: 'Sl no.', render: (_row, index) => index + 1 },
+      { key: 'slNo', label: '#', render: (_row, index) => index + 1 },
       { key: 'program', label: 'Class', render: (row) => row.program || '-' },
-      { key: 'status', label: 'Status', render: (row) => row.status || 'Submitted' },
-      { key: 'paid', label: 'Paid', render: (row) => isPaidRegistration(row) ? 'Paid' : 'Pending' },
-      { key: 'amount', label: 'Amount', render: (row) => `$${Number(row.amount || 0).toFixed(2)}` },
+      {
+        key: 'stream',
+        label: 'Stream',
+        render: (row) => programs.find((item) => item.title === row.program)?.stream
+          || programs.find((item) => item.title === row.program)?.category
+          || row.eventCategory
+          || 'Kannada'
+      },
+      {
+        key: 'pict',
+        label: 'Pict',
+        render: (row) => {
+          const name = row.studentName && row.studentName !== '-' ? row.studentName : row.parentName || row.familyMember || 'KB';
+          const photo = row.profilePhoto || row.photo || row.avatar || '';
+          return <span className="class-details-avatar">{photo ? <img src={photo} alt="" /> : getInitials(name)}</span>;
+        }
+      },
+      { key: 'ageGroup', label: 'Age Group', render: (row) => row.ageGroup || row.age || row.birthYear || '-' },
       { key: 'eventCategory', label: 'Type', render: (row) => row.eventCategory || row.registrationType || '-' },
       { key: 'paymentReference', label: 'Payment Ref', render: (row) => getPaymentDetails(row)?.reference || '-' },
-      { key: 'createdAt', label: 'Registered on' },
+      { key: 'createdAt', label: 'Registration', render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleDateString() : '-' },
       {
-        key: 'studentName',
-        label: 'Registered Name',
+        key: 'experience',
+        label: 'Experience/From',
         render: (row) => (
-          <div className="registered-user-cell">
-            <strong>{row.studentName && row.studentName !== '-' ? row.studentName : row.parentName || '-'}</strong>
+          <div className="class-details-experience-cell">
+            <strong>{row.experience || row.previousClass || row.source || row.familyMember || row.studentName || row.parentName || '-'}</strong>
             <DetailsIconButton onClick={() => setRegistrationDetail(row)} />
           </div>
         )
       },
-      { key: 'email', label: 'Registered by' },
+      { key: 'status', label: 'Status', render: (row) => row.status || 'Submitted' },
+      { key: 'paid', label: 'Paid', render: (row) => isPaidRegistration(row) ? 'Paid' : 'Pending' },
+      { key: 'amount', label: 'Amount', render: (row) => `$${Number(row.amount || 0).toFixed(2)}` },
+      {
+        key: 'studentName',
+        label: 'Registered Name',
+        render: (row) => row.studentName && row.studentName !== '-' ? row.studentName : row.parentName || row.familyMember || '-'
+      },
+      { key: 'email', label: 'Registered By', render: (row) => row.email || '-' },
       { key: 'familyMember', label: 'Family Member', render: (row) => row.familyMember || row.studentName || '-' },
-      { key: 'birthYear', label: 'BirthYear', render: (row) => row.birthYear || '-' },
-      { key: 'phone', label: 'Phone Number' },
+      { key: 'phone', label: 'Phone Number', render: (row) => row.phone || row.profile?.phone || '-' },
       { key: 'enabled', label: 'Enabled', render: (row) => <EnabledToggle enabled={row.enabled !== false} onLabel="Enabled" offLabel="Disabled" onChange={(enabled) => toggleRegistrationEnabled(row, enabled)} /> },
       {
         key: 'action',
@@ -6244,6 +6522,7 @@ export default function AdminSectionPage({ view }) {
       { key: 'slNo', label: 'Sl no.', render: (_row, index) => index + 1 },
       { key: 'program', label: 'Event', render: (row) => row.program || '-' },
       { key: 'eventId', label: 'Event ID', render: (row) => row.eventId || '-' },
+      { key: 'registrationId', label: 'Registration ID', render: (row, index) => row.registrationId || row.id || getRegistrationKey(row, index) || '-' },
       { key: 'eventCategory', label: 'Type', render: (row) => row.eventCategory || row.registrationType || '-' },
       { key: 'status', label: 'Status', render: (row) => row.status || 'Submitted' },
       { key: 'paid', label: 'Paid', render: (row) => isPaidRegistration(row) ? 'Paid' : 'Pending' },
@@ -6259,9 +6538,14 @@ export default function AdminSectionPage({ view }) {
         )
       },
       { key: 'email', label: 'Registered by' },
+      { key: 'familyMember', label: 'Family Member', render: (row) => row.familyMember || row.studentName || row.parentName || '-' },
       { key: 'amount', label: 'Amount', render: (row) => `$${Number(row.amount || 0).toFixed(2)}` },
       { key: 'paymentReceived', label: 'PaymentReceived', render: (row) => isPaidRegistration(row) ? `$${Number(row.amount || 0).toFixed(2)}` : '-' },
+      { key: 'paymentReference', label: 'Payment Ref', render: (row) => getPaymentDetails(row)?.reference || '-' },
+      { key: 'paymentNotes', label: 'Payment Notes', render: (row) => getPaymentDetails(row)?.notes || '-' },
       { key: 'phone', label: 'Phone Number', render: (row) => row.phone || row.profile?.phone || '-' },
+      { key: 'seats', label: 'Seats', render: (row) => getCheckinCounts(row).total },
+      { key: 'experience', label: 'Experience / From', render: (row) => row.experience || row.previousClass || row.source || '-' },
       ...eventDetailDynamicColumns.map((column) => ({
         key: `dynamic-${column.key}`,
         label: column.label,
@@ -6305,6 +6589,7 @@ export default function AdminSectionPage({ view }) {
           title={tableTitle}
           rows={visibleRows}
           emptyText={tableEmptyText}
+          className={view === 'registration-classes' ? 'class-details-table-panel' : ''}
           filters={view === 'registration-payments'
             ? [
                 { key: 'program', label: 'Class / Event', options: uniqueOptions(visibleRows, 'program') },
@@ -6341,7 +6626,7 @@ export default function AdminSectionPage({ view }) {
     return (
       <>
         <PageHeader root="Welcome Desk" area="Guest Check-in" title="Guest registration and check-in" />
-        <section className="admin-dashboard-hero-grid">
+        <section className="admin-dashboard-hero-grid guest-checkin-metric-grid">
           <article><UsersRound size={24} /><span>Guests</span><strong>{guestRows.length}</strong></article>
           <article><CalendarDays size={24} /><span>Members</span><strong>{guestMembers}</strong></article>
           <article><ReceiptText size={24} /><span>Pending</span><strong>{Math.max(0, guestRows.length - guestCheckedIn)}</strong></article>
@@ -6477,7 +6762,7 @@ export default function AdminSectionPage({ view }) {
     return (
       <>
         <PageHeader root="Welcome Desk" area="Seats" title="Seat management" />
-        {seatLoading && <p className="admin-inline-message">Loading seat data...</p>}
+        {seatLoading && !seatLoaded && <p className="admin-inline-message">Loading seat data...</p>}
         {seatNotice && <p className="admin-inline-message">{seatNotice}</p>}
         {seatError && <p className="admin-inline-message error">{seatError}</p>}
         <section className="seat-control-panel admin-page-panel">
@@ -6663,7 +6948,12 @@ export default function AdminSectionPage({ view }) {
     return (
       <>
         <PageHeader root="Teacher" area="Class Area" title="Teacher class area" />
-        <section className="teacher-class-dashboard-card">
+        <nav className="teacher-class-tabs" aria-label="Teacher class area sections" role="tablist">
+          <button className={teacherClassTab === 'overview' ? 'is-active' : ''} type="button" role="tab" aria-selected={teacherClassTab === 'overview'} onClick={() => setTeacherClassTab('overview')}><ListChecks size={17} /> Class overview</button>
+          <button className={teacherClassTab === 'directory' ? 'is-active' : ''} type="button" role="tab" aria-selected={teacherClassTab === 'directory'} onClick={() => setTeacherClassTab('directory')}><UsersRound size={17} /> Teacher directory <span>{teacherRows.length}</span></button>
+          <button className={teacherClassTab === 'registrations' ? 'is-active' : ''} type="button" role="tab" aria-selected={teacherClassTab === 'registrations'} onClick={() => setTeacherClassTab('registrations')}><BookOpen size={17} /> Class registrations <span>{classRows.length}</span></button>
+        </nav>
+        {teacherClassTab === 'overview' && <section className="teacher-class-dashboard-card">
           <div className="teacher-class-section-heading">
             <span className="teacher-class-section-icon teacher-class-section-icon--gold"><ListChecks size={20} /></span>
             <div>
@@ -6675,11 +6965,11 @@ export default function AdminSectionPage({ view }) {
             <table className="teacher-class-table teacher-class-overview-table">
               <thead>
                 <tr>
-                  <th>Class</th>
-                  <th>Registrations</th>
-                  <th>Confirmed</th>
-                  <th>Paid</th>
-                  <th>Payment progress</th>
+                  <th><GraduationCap size={19} /> Class</th>
+                  <th><UsersRound size={19} /> Registrations</th>
+                  <th><CheckCircle size={19} /> Confirmed</th>
+                  <th><HandCoins size={19} /> Paid</th>
+                  <th><TrendingUp size={19} /> Payment progress</th>
                 </tr>
               </thead>
               <tbody>
@@ -6691,7 +6981,12 @@ export default function AdminSectionPage({ view }) {
                   return (
                     <tr key={group.label}>
                       <td>
-                        <strong>{group.label || 'Unassigned class'}</strong>
+                        <div className="teacher-class-name">
+                          <span className={`teacher-class-art is-${String(program?.category || 'language').toLowerCase()}`}>
+                            {program?.category === 'Dance' ? <Drama size={22} /> : program?.category === 'Music' ? <Music size={22} /> : program?.category === 'Arts' ? <Palette size={22} /> : <BookOpen size={22} />}
+                          </span>
+                          <strong>{group.label || 'Unassigned class'}</strong>
+                        </div>
                         {program?.eventId && <small>{program.eventId}</small>}
                       </td>
                       <td>{group.count}</td>
@@ -6713,8 +7008,12 @@ export default function AdminSectionPage({ view }) {
               </tbody>
             </table>
           </div>
-        </section>
-        <section className="teacher-class-dashboard-card teacher-directory-card">
+          <div className="teacher-class-table-footer">
+            <span>Showing {classGroups.length ? `1 – ${classGroups.length}` : '0'} of {classGroups.length} classes</span>
+            <div aria-label="Class overview pagination"><button type="button" disabled aria-label="Previous page">‹</button><strong>1</strong><button type="button" disabled aria-label="Next page">›</button></div>
+          </div>
+        </section>}
+        {teacherClassTab === 'directory' && <section className="teacher-class-dashboard-card teacher-directory-card">
           <div className="teacher-directory-toolbar">
             <div className="teacher-class-section-heading">
               <span className="teacher-class-section-icon teacher-class-section-icon--blue"><UsersRound size={20} /></span>
@@ -6782,8 +7081,8 @@ export default function AdminSectionPage({ view }) {
             </table>
           </div>
           <p className="teacher-directory-note">Sample teacher details shown.</p>
-        </section>
-        <AdminTable
+        </section>}
+        {teacherClassTab === 'registrations' && <AdminTable
           title="Class registrations"
           rows={classRows}
           emptyText="No class registrations yet."
@@ -6801,7 +7100,7 @@ export default function AdminSectionPage({ view }) {
             { key: 'details', label: 'Details', render: (row) => <DetailsIconButton onClick={() => setRegistrationDetail(row)} /> },
             { key: 'actions', label: 'Actions', render: (row) => <RegistrationActionMenu row={row} /> }
           ]}
-        />
+        />}
         {editRecord?.kind === 'registration' && (
           <AdminEditModal
             kind="registration"

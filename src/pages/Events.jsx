@@ -40,6 +40,15 @@ function eventPriceOptions(event) {
   }));
 }
 
+function eventProgrammeDetails(event) {
+  const registration = event?.registrationInfo || event?.registration_info || {};
+  return registration.eventDetails || registration.event_details || {};
+}
+
+function programmeLines(value) {
+  return String(value || '').split('\n').map((item) => item.trim()).filter(Boolean);
+}
+
 function priceSelectionKeys(value) {
   const values = Array.isArray(value) ? value : String(value || '').split(',');
   return [...new Set(values.map((item) => String(item).trim()).filter(Boolean))];
@@ -305,14 +314,14 @@ export default function Events() {
             <div className="featured-event-copy">
               <span className="featured-event-date"><CalendarDays size={16} /> {featuredEvent.month}</span>
               <h2>{featuredEvent.title}</h2>
-              <p className="featured-event-kannada">{featuredEvent.kannadaTitle || 'ಕನ್ನಡ ಸಂಸ್ಕೃತಿಯ ಸಂಭ್ರಮ'}</p>
+              <p className="featured-event-kannada">{eventProgrammeDetails(featuredEvent).kannadaTitle || featuredEvent.kannadaTitle || 'ಕನ್ನಡ ಸಂಸ್ಕೃತಿಯ ಸಂಭ್ರಮ'}</p>
               <p>{featuredEvent.body}</p>
               <div className="featured-event-meta" aria-label="Event information">
                 {featuredEvent.location && <span><MapPin size={19} /> {featuredEvent.location}</span>}
                 {(featuredEvent.time || featuredEvent.startTime || featuredEvent.schedule) && <span><Clock3 size={19} /> {featuredEvent.time || featuredEvent.startTime || featuredEvent.schedule}</span>}
               </div>
               <button className="featured-event-register" type="button" disabled={!eventRegistrationOpen(featuredEvent)} onClick={() => openRegistration(featuredEvent)}>
-                {eventRegistrationOpen(featuredEvent) ? <><span>{tr('Register now')}</span><CalendarDays size={19} /></> : <><span>{tr('Registration closed')}</span><CheckCircle2 size={19} /></>}
+                {eventRegistrationOpen(featuredEvent) ? <><span>{tr(eventProgrammeDetails(featuredEvent).registrationCta || 'Register now')}</span><CalendarDays size={19} /></> : <><span>{tr('Registration closed')}</span><CheckCircle2 size={19} /></>}
               </button>
             </div>
           </article>
@@ -397,6 +406,20 @@ export default function Events() {
               <ModalTitle matchText="Event registration">{registeringEvent.title}</ModalTitle>
               <p>{registeringEvent.body}</p>
             </div>
+            {registrationStep === 1 && (() => {
+              const details = eventProgrammeDetails(registeringEvent);
+              const agenda = programmeLines(details.agenda);
+              if (!details.subtitle && !details.mealDetails && !details.culturalProgram && !details.organizer && !agenda.length) return null;
+              return <section className="event-programme-details" aria-label="Event programme details">
+                {details.subtitle && <p className="event-programme-subtitle">{details.subtitle}</p>}
+                <div className="event-programme-highlights">
+                  {details.mealDetails && <span><strong>Meals</strong>{details.mealDetails}</span>}
+                  {details.culturalProgram && <span><strong>Cultural programme</strong>{details.culturalProgram}</span>}
+                  {details.organizer && <span><strong>Organised by</strong>{details.organizer}</span>}
+                </div>
+                {agenda.length > 0 && <div className="event-programme-agenda"><strong>Programme schedule</strong>{agenda.map((line, index) => <p key={`${line}-${index}`}>{line}</p>)}</div>}
+              </section>;
+            })()}
             {registrationStep === 1 && (
               <section className="event-registration-step">
                 {user && availableMembers.length > 0 ? (

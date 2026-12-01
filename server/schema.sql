@@ -365,6 +365,7 @@ insert into public.kb_site_settings (key, value)
 values
   ('about-content', '{"currentCommittee": [], "sponsors": [], "pastCommittees": []}'::jsonb),
   ('paata-teachers', '[]'::jsonb),
+  ('volunteer-profiles', '[]'::jsonb),
   ('site-message', '{"enabled": false, "title": "", "message": "", "ctaText": "", "ctaUrl": ""}'::jsonb),
   ('role-definitions', '[]'::jsonb),
   ('teacher-allotments', '[]'::jsonb),

@@ -347,8 +347,9 @@ export default function Login() {
         <aside className="login-welcome">
           <img src="/assets/kannada-bharati-logo.png" alt="Kannada Bharati logo" />
           <span className="register-eyebrow">Member login</span>
-          <h1 id="login-title">Welcome back</h1>
+          <h1 id="login-title">Welcome<br />back!</h1>
           <p>Sign in to continue with Kannada Bharati classes, events, donations, volunteering, and admin tools.</p>
+          <span className="login-culture-tagline">Together for Kannada Culture</span>
           <div className="register-benefits">
             <span><UsersRound size={18} /> Member activity access</span>
             <span><CalendarDays size={18} /> Events and class updates</span>

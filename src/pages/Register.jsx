@@ -192,7 +192,7 @@ export default function Register() {
         <aside className="register-welcome">
           <img src="/assets/kannada-bharati-logo.png" alt="Kannada Bharati logo" />
           <span className="register-eyebrow">Kannada Bharati member access</span>
-          <h1 id="register-title">Create a new account</h1>
+          <h1 id="register-title">Create a <em>new</em> account</h1>
           <p>Join classes, register for events, volunteer, and keep your Kannada Bharati activity in one place.</p>
           <div className="register-benefits">
             <span><UsersRound size={18} /> Family and student registration</span>

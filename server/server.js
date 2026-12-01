@@ -58,6 +58,24 @@ const apiPublicUrl = String(process.env.API_PUBLIC_URL || appBaseUrl).replace(/\
 const kbPaypalDonateUrl = process.env.KB_PAYPAL_DONATE_URL || 'https://www.paypal.com/donate?token=yXa3TfA1QxdZl-dL-PRMtJzuNTDf_55QcI_FQp48Twwc1UBYepRrXg79VpA_BqL2NoCnFjuGg9CrKgMJ';
 const roleNames = ['member', 'admin', 'superadmin', 'welcomedesk', 'receptionist', 'teacher', 'volunteer', 'treasurer'];
 const isProduction = process.env.NODE_ENV === 'production';
+const configuredAdminEmails = new Set([
+  process.env.ADMIN_EMAIL,
+  process.env.SUPER_ADMIN_EMAIL
+].filter(Boolean).map((email) => String(email).trim().toLowerCase()));
+
+// The local test account is intentionally available only during development so
+// the admin UI and API share the same access contract while testing.
+if (!isProduction) {
+  String(process.env.DEV_ADMIN_EMAILS || 'test@gmail.com')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean)
+    .forEach((email) => configuredAdminEmails.add(email));
+}
+
+function isAdministratorEmail(email) {
+  return configuredAdminEmails.has(String(email || '').trim().toLowerCase());
+}
 const configuredAllowedOrigins = String(process.env.CORS_ALLOWED_ORIGINS || process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map((origin) => origin.trim())
@@ -129,7 +147,7 @@ function asyncHandler(handler) {
 
 function publicUser(user) {
   const email = String(user.email || '').toLowerCase();
-  const roles = normalizeRoles(email === adminEmail
+  const roles = normalizeRoles(isAdministratorEmail(email)
     ? [...normalizeRoles(user.roles || user.role), 'admin']
     : user.roles || user.role);
   return {
@@ -327,7 +345,7 @@ async function authenticate(req, res, next) {
 
 function requireAdmin(req, res, next) {
   const roles = normalizeRoles(req.user?.roles || req.user?.role);
-  if (!roles.some((role) => ['admin', 'superadmin'].includes(role)) && req.user?.email?.toLowerCase() !== adminEmail) {
+  if (!roles.some((role) => ['admin', 'superadmin'].includes(role)) && !isAdministratorEmail(req.user?.email)) {
     return res.status(403).json({ error: 'Admin access required.' });
   }
 
@@ -337,7 +355,7 @@ function requireAdmin(req, res, next) {
 function hasAnyRole(user, allowedRoles = []) {
   const roles = normalizeRoles(user?.roles || user?.role);
   const allowed = allowedRoles.map((role) => String(role).toLowerCase());
-  return roles.some((role) => allowed.includes(role)) || user?.email?.toLowerCase() === adminEmail;
+  return roles.some((role) => allowed.includes(role)) || isAdministratorEmail(user?.email);
 }
 
 function requireRole(...allowedRoles) {
@@ -1144,6 +1162,18 @@ function normalizePaataTeacherSetting(value = []) {
     phone: String(row.phone || '').trim(),
     bio: String(row.bio || '').trim(),
     photo: String(row.photo || '').trim()
+  }));
+}
+
+function normalizeVolunteerProfileSetting(value = []) {
+  return (Array.isArray(value) ? value : []).slice(0, 120).map((row, index) => ({
+    id: String(row.id || `volunteer-${Date.now()}-${index}`),
+    name: String(row.name || '').trim().slice(0, 160),
+    role: String(row.role || '').trim().slice(0, 160),
+    note: String(row.note || '').trim().slice(0, 1200),
+    email: String(row.email || '').trim().toLowerCase().slice(0, 240),
+    phone: String(row.phone || '').trim().slice(0, 64),
+    photo: String(row.photo || '').trim().slice(0, 1500000)
   }));
 }
 
@@ -2599,7 +2629,7 @@ app.post('/api/auth/register', authRateLimit, asyncHandler(async (req, res) => {
 
   const name = req.body.name || `${req.body.firstName || ''} ${req.body.lastName || ''}`.trim() || email.split('@')[0];
   const passwordHash = await bcrypt.hash(password, 10);
-  const roles = normalizeRoles(email === adminEmail ? ['admin', 'superadmin'] : ['member']);
+  const roles = normalizeRoles(isAdministratorEmail(email) ? ['admin', 'superadmin'] : ['member']);
   const emailConfirmToken = makeToken();
 
   let userResult = await supabase
@@ -2681,9 +2711,9 @@ app.post('/api/auth/login', authRateLimit, asyncHandler(async (req, res) => {
   const ok = await bcrypt.compare(password, user.password_hash);
   if (!ok) return res.status(401).json({ error: 'Invalid email or password.' });
 
-  const adminRolesMissing = email === adminEmail
+  const adminRolesMissing = isAdministratorEmail(email)
     && !normalizeRoles(user?.roles || user?.role).some((role) => ['admin', 'superadmin'].includes(role));
-  if (user && email === adminEmail && (user.role !== 'admin' || adminRolesMissing)) {
+  if (user && isAdministratorEmail(email) && (user.role !== 'admin' || adminRolesMissing)) {
     const { data: updatedUser, error: updateError } = await supabase
       .from('kb_users')
       .update({ role: 'admin', roles: ['admin'], updated_at: new Date().toISOString() })
@@ -2898,7 +2928,7 @@ app.post('/api/auth/google', authRateLimit, asyncHandler(async (req, res) => {
     accessToken: req.body.accessToken,
     credential: req.body.credential
   });
-  const roles = normalizeRoles(googleProfile.email === adminEmail ? ['admin', 'superadmin'] : ['member']);
+  const roles = normalizeRoles(isAdministratorEmail(googleProfile.email) ? ['admin', 'superadmin'] : ['member']);
 
   let userResult = await supabase
     .from('kb_users')
@@ -3342,12 +3372,15 @@ app.get('/api/settings/registration-notifications', authenticate, requireAdmin, 
 }));
 
 app.get('/api/settings/:key', asyncHandler(async (req, res) => {
-  const allowedSettings = new Set(['volunteer-google-form', 'about-content', 'paata-teachers', 'site-message', 'role-definitions', 'teacher-allotments', 'events-hero-slides', 'page-hero-settings', 'event-memories', 'newsletter-draft']);
+  const allowedSettings = new Set(['volunteer-google-form', 'volunteer-profiles', 'about-content', 'paata-teachers', 'site-message', 'role-definitions', 'teacher-allotments', 'events-hero-slides', 'page-hero-settings', 'event-memories', 'newsletter-draft']);
   if (!allowedSettings.has(req.params.key)) return res.status(404).json({ error: 'Unknown setting.' });
   if (req.params.key === 'about-content') {
     return res.json(await getAboutContent());
   }
   if (req.params.key === 'paata-teachers') {
+    return res.json(await getSiteSetting(req.params.key, []));
+  }
+  if (req.params.key === 'volunteer-profiles') {
     return res.json(await getSiteSetting(req.params.key, []));
   }
   if (req.params.key === 'site-message') {
@@ -3371,13 +3404,16 @@ app.get('/api/settings/:key', asyncHandler(async (req, res) => {
 }));
 
 app.put('/api/settings/:key', authenticate, requireAdmin, asyncHandler(async (req, res) => {
-  const allowedSettings = new Set(['volunteer-google-form', 'about-content', 'paata-teachers', 'site-message', 'role-definitions', 'teacher-allotments', 'events-hero-slides', 'page-hero-settings', 'event-memories', 'newsletter-draft', 'registration-notifications']);
+  const allowedSettings = new Set(['volunteer-google-form', 'volunteer-profiles', 'about-content', 'paata-teachers', 'site-message', 'role-definitions', 'teacher-allotments', 'events-hero-slides', 'page-hero-settings', 'event-memories', 'newsletter-draft', 'registration-notifications']);
   if (!allowedSettings.has(req.params.key)) return res.status(404).json({ error: 'Unknown setting.' });
   if (req.params.key === 'about-content') {
     return res.json(await saveAboutContent(req.body));
   }
   if (req.params.key === 'paata-teachers') {
     return res.json(await saveSiteSetting(req.params.key, normalizePaataTeacherSetting(req.body)));
+  }
+  if (req.params.key === 'volunteer-profiles') {
+    return res.json(await saveSiteSetting(req.params.key, normalizeVolunteerProfileSetting(req.body)));
   }
   if (req.params.key === 'site-message') {
     const value = normalizeSiteMessageSetting(req.body);

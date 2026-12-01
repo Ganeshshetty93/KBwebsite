@@ -115,7 +115,11 @@ function normalizeVolunteer(row) {
     name: row.name,
     email: row.email,
     interest: row.interest,
-    message: row.message
+    message: row.message,
+    status: row.status || 'Pending approval',
+    role: row.role || '',
+    phone: row.phone || '',
+    approvedAt: row.approved_at || row.approvedAt || ''
   };
 }
 
@@ -434,6 +438,7 @@ export async function apiUpdateSubmission(type, id, payload) {
   if (type === 'event') return normalizeEvent(data);
   if (type === 'class') return normalizeClass(data);
   if (type === 'fundraiser') return normalizeFundraiser(data);
+  if (type === 'volunteer') return normalizeVolunteer(data);
   return data;
 }
 

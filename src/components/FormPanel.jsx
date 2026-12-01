@@ -27,7 +27,10 @@ export default function FormPanel({ type, fields, submitLabel = 'Submit', note }
     }
 
     const key = `kb-${type}-submissions`;
-    appendRecord(key, Object.fromEntries(Object.entries(payload).map(([key, value]) => [key, cleanText(value)])));
+    appendRecord(key, {
+      ...Object.fromEntries(Object.entries(payload).map(([key, value]) => [key, cleanText(value)])),
+      ...(type === 'volunteer' ? { status: 'Pending approval' } : {})
+    });
     event.currentTarget.reset();
     setSaved(true);
   }

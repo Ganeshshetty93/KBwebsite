@@ -310,7 +310,7 @@ export default function EventHeroManager() {
     }
   }
 
-  if (loading) return <PageLoader active label="Loading page hero photos" />;
+  if (loading) return <PageLoader active variant="dashboard" label="Loading dashboard..." />;
 
   return (
     <div className="event-hero-admin">
