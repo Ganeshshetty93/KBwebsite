@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
-import { BellRing, BookOpen, Building2, CalendarDays, CheckCircle, ChevronRight, ClipboardCheck, Clock3, CloudUpload, Copy, CreditCard, Download, Drama, Edit3, ExternalLink, Eye, FileSpreadsheet, FileText, Gamepad2, Globe2, GraduationCap, HandCoins, ImagePlus, Lamp, Link2, ListChecks, Loader2, Mail, MapPin, Megaphone, Monitor, MoreHorizontal, Music, Palette, Phone, Plus, Printer, ReceiptText, RefreshCw, Save, Search, Send, Shield, Smartphone, Sparkles, Trash2, TrendingUp, UserRound, UserPlus, UsersRound, X } from 'lucide-react';
+import { Armchair, BellRing, BookOpen, Building2, CalendarDays, CheckCircle, ChevronRight, ClipboardCheck, Clock3, CloudUpload, Copy, CreditCard, Crown, Download, Drama, Edit3, ExternalLink, Eye, FileSpreadsheet, FileText, Gamepad2, Globe2, GraduationCap, HandCoins, ImagePlus, IndianRupee, Lamp, Link2, ListChecks, Loader2, Mail, MapPin, Megaphone, Monitor, MoreHorizontal, Music, Palette, PenLine, Phone, Plus, Printer, ReceiptText, RefreshCw, RotateCcw, Save, Search, Send, Shield, Smartphone, Sparkles, Tag, Trash2, TrendingUp, UserRound, UserPlus, UsersRound, WalletCards, X } from 'lucide-react';
 import AdminCreateForm from '../components/AdminCreateForm.jsx';
 import ContentSettingsNav, { contentSettingsTitles } from '../components/ContentSettingsNav.jsx';
 import DatePicker from '../components/DatePicker.jsx';
@@ -159,20 +159,23 @@ function normalizeVolunteerGoogleForm(setting = defaultVolunteerGoogleForm) {
 const seedAnnouncements = [
   {
     localId: 'seed-paata-registration',
-    text: 'Kannada Bharati Paata Shaale registrations are open',
+    text: 'Paata Shaale class registrations are open. Explore the available levels and register today.',
     ctaText: 'Register today',
     ctaUrl: '/kannada-shaale',
-    startOn: '2026-09-01',
-    endOn: '2026-10-15',
     enabled: 'Yes'
   },
   {
-    localId: 'seed-rajyotsava-volunteer',
-    text: 'Kannada Rajyotsava volunteer signup',
-    ctaText: 'Join in',
+    localId: 'seed-volunteer-community',
+    text: 'Volunteer with Kannada Bharati and share your time and skills with our community.',
+    ctaText: 'Volunteer with us',
     ctaUrl: '/volunteer',
-    startOn: '2026-10-01',
-    endOn: '2026-11-02',
+    enabled: 'Yes'
+  },
+  {
+    localId: 'seed-community-events',
+    text: 'Discover upcoming Kannada Bharati cultural events and community programs.',
+    ctaText: 'Explore events',
+    ctaUrl: '/events',
     enabled: 'Yes'
   }
 ];
@@ -561,7 +564,7 @@ function PageHeader({ root = 'Admin', area, title, action }) {
   const descriptionClass = String(description || '').length > 62 ? 'has-long-description' : '';
   return (
     <>
-      <div className={`admin-page-header ${titleClass} ${descriptionClass} ${displayTitle ? '' : 'is-breadcrumb-only'} ${isContentSettings ? 'is-content-settings-header' : ''} ${displayTitle === 'Dashboard' ? 'is-dashboard-header' : ''} ${displayTitle === 'Find user by email' ? 'is-find-user-header' : ''}`}>
+      <div className={`admin-page-header ${titleClass} ${descriptionClass} ${displayTitle ? '' : 'is-breadcrumb-only'} ${isContentSettings ? 'is-content-settings-header' : ''} ${displayTitle === 'Dashboard' ? 'is-dashboard-header' : ''} ${displayTitle === 'Event check-in' ? 'is-event-checkin-header' : ''} ${displayTitle === 'Find user by email' ? 'is-find-user-header' : ''}`}>
         <div className="admin-page-header-copy">
           <p><span>{tr(root)}</span> / {tr(area)}</p>
           {displayTitle ? <h1>{tr(displayTitle)}</h1> : null}
@@ -1218,7 +1221,6 @@ function DetailsIconButton({ onClick, label = 'View details' }) {
   return (
     <button className="icon-action-button" type="button" aria-label={tr(label)} title={tr(label)} onClick={onClick}>
       <Eye size={17} />
-      <span>{tr(label)}</span>
     </button>
   );
 }
@@ -1265,7 +1267,9 @@ function TableActionMenu({ primary, items = [] }) {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
     const width = 188;
-    const height = Math.min(visibleItems.length * 44 + 12, 340);
+    // Keep the estimated height aligned with the compact 36px menu rows. This
+    // prevents an artificial gap when the menu needs to open above its trigger.
+    const height = Math.min(visibleItems.length * 36 + 12, 340);
     const spaceBelow = window.innerHeight - rect.bottom;
     const top = spaceBelow >= height + 10
       ? rect.bottom + 8
@@ -1389,8 +1393,11 @@ function makeLocalAnnouncementId(row = {}, index = 0) {
 }
 
 function withAnnouncementKeys(rows = []) {
-  let changed = false;
-  const keyed = rows.map((row, index) => {
+  const current = Array.isArray(rows) ? rows : [];
+  const presentIds = new Set(current.map((row) => row.localId || row.local_id || row.id).filter(Boolean));
+  const merged = [...current, ...seedAnnouncements.filter((item) => !presentIds.has(item.localId))];
+  let changed = merged.length !== current.length;
+  const keyed = merged.map((row, index) => {
     if (row.id || row.localId || row.local_id) return row;
     changed = true;
     return { ...row, localId: makeLocalAnnouncementId(row, index) };
@@ -2177,6 +2184,7 @@ function AdminEditModal({ kind, row, eventTypes = [], recurrences = [], onClose,
         enableVolunteerDiscount: Boolean(data.enableVolunteerDiscount),
         volunteerDiscountPercentage: Number(data.volunteerDiscountPercentage || 0),
         defaulterFineAmount: Number(data.defaulterFineAmount || 0),
+        registrationUrl: cleanText(data.registrationUrl),
         photo: data.removePhoto ? '' : cleanText(data.photo),
         teachers: cleanText(data.teachers).split(',').map((item) => item.trim()).filter(Boolean),
         registrationInfo: {
@@ -2187,11 +2195,19 @@ function AdminEditModal({ kind, row, eventTypes = [], recurrences = [], onClose,
           eventDetails: {
             kannadaTitle: cleanText(data.kannadaTitle),
             subtitle: cleanText(data.subtitle),
+            posterEyebrow: cleanText(data.posterEyebrow),
+            venueLabel: cleanText(data.venueLabel),
+            venueAddress: cleanText(data.venueAddress),
+            eventTimeLabel: cleanText(data.eventTimeLabel),
             agenda: cleanText(data.agenda),
+            lunchTime: cleanText(data.lunchTime),
             mealDetails: cleanText(data.mealDetails),
+            culturalTime: cleanText(data.culturalTime),
             culturalProgram: cleanText(data.culturalProgram),
             organizer: cleanText(data.organizer),
-            registrationCta: cleanText(data.registrationCta) || 'Register now'
+            registrationCta: cleanText(data.registrationCta) || 'Register now',
+            registrationUrl: cleanText(data.registrationUrl),
+            invitationMessage: cleanText(data.invitationMessage)
           }
         }
       };
@@ -2375,12 +2391,20 @@ function AdminEditModal({ kind, row, eventTypes = [], recurrences = [], onClose,
                 <div className="admin-form-grid">
                   <label>Kannada / poster title<input name="kannadaTitle" defaultValue={row.registrationInfo?.eventDetails?.kannadaTitle || row.registration_info?.eventDetails?.kannadaTitle || row.kannadaTitle || ''} /></label>
                   <label>Short event subtitle<input name="subtitle" defaultValue={row.registrationInfo?.eventDetails?.subtitle || row.registration_info?.eventDetails?.subtitle || ''} /></label>
+                  <label>Poster eyebrow / presenter<input name="posterEyebrow" defaultValue={row.registrationInfo?.eventDetails?.posterEyebrow || row.registration_info?.eventDetails?.posterEyebrow || ''} /></label>
+                  <label>Venue label<input name="venueLabel" defaultValue={row.registrationInfo?.eventDetails?.venueLabel || row.registration_info?.eventDetails?.venueLabel || ''} /></label>
+                  <label>Venue address / directions<input name="venueAddress" defaultValue={row.registrationInfo?.eventDetails?.venueAddress || row.registration_info?.eventDetails?.venueAddress || ''} /></label>
+                  <label>Display time note<input name="eventTimeLabel" defaultValue={row.registrationInfo?.eventDetails?.eventTimeLabel || row.registration_info?.eventDetails?.eventTimeLabel || ''} /></label>
+                  <label>Lunch time<input name="lunchTime" defaultValue={row.registrationInfo?.eventDetails?.lunchTime || row.registration_info?.eventDetails?.lunchTime || ''} /></label>
                   <label>Meal or food details<input name="mealDetails" defaultValue={row.registrationInfo?.eventDetails?.mealDetails || row.registration_info?.eventDetails?.mealDetails || ''} /></label>
+                  <label>Cultural programme time<input name="culturalTime" defaultValue={row.registrationInfo?.eventDetails?.culturalTime || row.registration_info?.eventDetails?.culturalTime || ''} /></label>
                   <label>Cultural programme<input name="culturalProgram" defaultValue={row.registrationInfo?.eventDetails?.culturalProgram || row.registration_info?.eventDetails?.culturalProgram || ''} /></label>
                   <label>Organiser / contact<input name="organizer" defaultValue={row.registrationInfo?.eventDetails?.organizer || row.registration_info?.eventDetails?.organizer || ''} /></label>
                   <label>Registration button text<input name="registrationCta" defaultValue={row.registrationInfo?.eventDetails?.registrationCta || row.registration_info?.eventDetails?.registrationCta || 'Register now'} /></label>
+                  <label>External registration link<input name="registrationUrl" type="url" defaultValue={row.registrationUrl || row.registrationInfo?.eventDetails?.registrationUrl || row.registration_info?.eventDetails?.registrationUrl || ''} /></label>
                 </div>
                 <label>Programme schedule / agenda<textarea name="agenda" rows="5" defaultValue={row.registrationInfo?.eventDetails?.agenda || row.registration_info?.eventDetails?.agenda || ''} placeholder="One activity per line, with its time and details." /></label>
+                <label>Invitation / flyer message<textarea name="invitationMessage" rows="3" defaultValue={row.registrationInfo?.eventDetails?.invitationMessage || row.registration_info?.eventDetails?.invitationMessage || ''} /></label>
               </section>
               <div className="admin-form-grid">
                 <label>Registration heading<input name="registrationHeading" defaultValue={row.registrationInfo?.heading || 'Registration'} /></label>
@@ -3187,6 +3211,8 @@ export default function AdminSectionPage({ view }) {
   const [expenseQuery, setExpenseQuery] = useState('');
   const [expenseReceiptName, setExpenseReceiptName] = useState('');
   const [expenseFormOpen, setExpenseFormOpen] = useState(false);
+  const [expenseFormVersion, setExpenseFormVersion] = useState(0);
+  const [expenseDescriptionLength, setExpenseDescriptionLength] = useState(0);
   const [announcementError, setAnnouncementError] = useState('');
   const [announcementSaved, setAnnouncementSaved] = useState(false);
   const [siteMessage, setSiteMessage] = useState(() => readJson('kb-site-message', { enabled: false, title: '', message: '', ctaText: '', ctaUrl: '' }));
@@ -3281,6 +3307,9 @@ export default function AdminSectionPage({ view }) {
   const [seatRecords, setSeatRecords] = useState([]);
   const [seatApiRegistrations, setSeatApiRegistrations] = useState([]);
   const [seatEventTitle, setSeatEventTitle] = useState('');
+  const [seatLayouts, setSeatLayouts] = useState(() => readJson('kb-event-seat-layouts', {}));
+  const [seatLayoutRows, setSeatLayoutRows] = useState(10);
+  const [seatLayoutColumns, setSeatLayoutColumns] = useState(10);
   const [selectedSeatNumber, setSelectedSeatNumber] = useState('');
   const [selectedSeatRegistrationId, setSelectedSeatRegistrationId] = useState('');
   const [selectedSeatAssignedName, setSelectedSeatAssignedName] = useState('');
@@ -3655,6 +3684,16 @@ export default function AdminSectionPage({ view }) {
   }, [firstSeatEventTitle, seatEventTitle, selectedSeatEventId, view]);
 
   useEffect(() => {
+    if (view !== 'seats' || !selectedSeatEventId) return;
+    const savedLayout = seatLayouts[selectedSeatEventId];
+    const eventCapacity = Math.max(0, Number(selectedSeatEvent.capacity || selectedSeatEvent.totalSeats || selectedSeatEvent.seats || 0));
+    const columns = Math.max(1, Math.min(30, Number(savedLayout?.columns) || 10));
+    const rows = Math.max(1, Math.min(30, Number(savedLayout?.rows) || Math.max(1, Math.ceil((eventCapacity || 100) / columns))));
+    setSeatLayoutRows(rows);
+    setSeatLayoutColumns(columns);
+  }, [seatEventTitle, selectedSeatEventId, selectedSeatEvent.capacity, selectedSeatEvent.seats, selectedSeatEvent.totalSeats, seatLayouts, view]);
+
+  useEffect(() => {
     if (view !== 'seats') return;
     setSelectedSeatNumber('');
     setSelectedSeatRegistrationId('');
@@ -3662,6 +3701,23 @@ export default function AdminSectionPage({ view }) {
     setSeatError('');
     setSeatNotice('');
   }, [seatEventTitle, view]);
+
+  function saveSeatLayout() {
+    const rows = Math.max(1, Math.min(30, Number(seatLayoutRows) || 1));
+    const columns = Math.max(1, Math.min(30, Number(seatLayoutColumns) || 1));
+    const nextLayouts = {
+      ...seatLayouts,
+      [selectedSeatEventId]: { rows, columns, updatedAt: new Date().toISOString() }
+    };
+    setSeatLayoutRows(rows);
+    setSeatLayoutColumns(columns);
+    setSeatLayouts(nextLayouts);
+    writeJson('kb-event-seat-layouts', nextLayouts);
+    setSelectedSeatNumber('');
+    setSelectedSeatRegistrationId('');
+    setSelectedSeatAssignedName('');
+    setSeatNotice(`${rows} rows × ${columns} columns saved for ${selectedSeatEvent.title}.`);
+  }
 
   useEffect(() => {
     if (view !== 'event-settings') return;
@@ -3888,7 +3944,7 @@ export default function AdminSectionPage({ view }) {
     try {
       const saved = await apiRegistrationAction(row.id, action, actionPayload);
       updateLocalRegistrations(nextRegistrations.map((item) => (sameRegistration(item, nextRow) ? saved : item)));
-      const labels = { confirm: 'Registration confirmed.', paid: 'Payment marked as received.', emailstatus: 'Email sent.', reset: 'Registration status reset.', enable: 'Registration enabled.', delete: 'Registration disabled.' };
+      const labels = { confirm: 'Registration approved. Send the approval email before requesting payment.', paid: 'Payment marked as received.', emailstatus: 'Email sent.', reset: 'Registration status reset.', enable: 'Registration enabled.', delete: 'Registration disabled.' };
       setRegistrationAction({ key: actionKey, type: 'success', message: labels[action] || 'Registration updated.' });
     } catch (error) {
       setRegistrationAction({ key: actionKey, type: 'error', message: error.message || 'The registration could not be updated.' });
@@ -4180,12 +4236,12 @@ export default function AdminSectionPage({ view }) {
   }
 
   function RegistrationActionMenu({ row, checkinAction = null, checkedLabel = '' }) {
-    const confirmed = (row.status || 'Submitted') === 'Confirmed';
+    const confirmed = /approved|confirmed/i.test(String(row.status || 'Submitted'));
     const paid = isPaidRegistration(row);
     const rowActionPrefix = `${row.id || row.createdAt || row.email}-`;
     const busy = registrationAction.type === 'loading' && registrationAction.key.startsWith(rowActionPrefix);
     const primary = checkinAction || (!confirmed
-      ? <button className="mini-action-link success" type="button" disabled={busy} onClick={() => runRegistrationAction(row, 'confirm', { status: 'Confirmed' })}>{busy ? <Loader2 className="spin-icon" size={15} /> : null}{tr('Confirm')}</button>
+      ? <button className="mini-action-link success" type="button" disabled={busy} onClick={() => runRegistrationAction(row, 'confirm', { status: 'Approved', emailStatus: 'Approval email pending' })}>{busy ? <Loader2 className="spin-icon" size={15} /> : null}{tr('Approve')}</button>
       : !paid
         ? <button className="mini-action-link success" type="button" disabled={busy} onClick={() => runRegistrationAction(row, 'paid', { paid: true, paymentReceived: true, status: 'Confirmed', emailStatus: 'Payment sent' })}>{busy ? <Loader2 className="spin-icon" size={15} /> : null}{tr('Mark paid')}</button>
         : <span className="confirmed-badge">{checkedLabel || tr('Confirmed')}</span>);
@@ -4196,8 +4252,8 @@ export default function AdminSectionPage({ view }) {
           items={[
             { label: 'View details', icon: <Eye size={15} />, onClick: () => setRegistrationDetail(row), disabled: busy },
             { label: 'Edit', icon: <Edit3 size={15} />, onClick: () => setEditRecord({ kind: 'registration', row }), disabled: busy },
-            !confirmed && { label: 'Confirm', icon: <CheckCircle size={15} />, onClick: () => runRegistrationAction(row, 'confirm', { status: 'Confirmed' }), disabled: busy },
-            !paid && { label: 'Mark paid', icon: <CheckCircle size={15} />, onClick: () => runRegistrationAction(row, 'paid', { paid: true, paymentReceived: true, status: 'Confirmed', emailStatus: 'Payment sent' }), disabled: busy },
+            !confirmed && { label: 'Approve', icon: <CheckCircle size={15} />, onClick: () => runRegistrationAction(row, 'confirm', { status: 'Approved', emailStatus: 'Approval email pending' }), disabled: busy },
+            confirmed && !paid && { label: 'Mark paid', icon: <CheckCircle size={15} />, onClick: () => runRegistrationAction(row, 'paid', { paid: true, paymentReceived: true, status: 'Confirmed', emailStatus: 'Payment sent' }), disabled: busy },
             { label: 'Email', icon: <Mail size={15} />, onClick: () => runRegistrationAction(row, 'emailstatus', { emailStatus: 'Sent' }), disabled: busy },
             { label: 'Reset status', icon: <RefreshCw size={15} />, onClick: () => runRegistrationAction(row, 'reset', { status: 'Submitted' }), disabled: busy },
             { label: 'Delete', icon: <Trash2 size={15} />, danger: true, onClick: () => deleteAdminRecord('registration', row), disabled: busy }
@@ -5180,23 +5236,26 @@ export default function AdminSectionPage({ view }) {
         </section>
         <section className="expense-reference-launch-panel">
           <div><span className="eyebrow">Volunteer expenses</span><h2>Submit a new expense</h2><p>Add a receipt, reimbursement details, and category for review.</p></div>
-          <button className="button primary" type="button" onClick={() => { setExpenseError(''); setExpenseSaved(false); setExpenseReceiptName(''); setExpenseFormOpen(true); }}><ReceiptText size={18} /> Submit expense</button>
+          <button className="button primary" type="button" onClick={() => { setExpenseError(''); setExpenseSaved(false); setExpenseReceiptName(''); setExpenseDescriptionLength(0); setExpenseFormVersion((value) => value + 1); setExpenseFormOpen(true); }}><ReceiptText size={18} /> Submit expense</button>
         </section>
         {expenseFormOpen && createPortal(
           <div className="popup-backdrop expense-submission-backdrop" role="presentation">
             <div className="popup-panel expense-submission-modal" role="dialog" aria-modal="true" aria-label="Submit a new expense">
               <button className="popup-close" type="button" aria-label="Close expense submission" onClick={() => setExpenseFormOpen(false)}><X size={20} /></button>
-        <form className="expense-reference-form" onSubmit={handleExpenseSubmit}>
-          <header className="expense-reference-form-title"><ReceiptText size={27} /><h2>Submit a new expense</h2></header>
+        <form key={expenseFormVersion} className="expense-reference-form" onSubmit={handleExpenseSubmit}>
+          <header className="expense-reference-form-title">
+            <span className="expense-reference-title-icon"><ReceiptText size={28} /></span>
+            <div><h2>Submit a new expense</h2><p>Track your expenses easily</p></div>
+          </header>
           <div className="expense-reference-fields">
-            <label>Expense title <sup>*</sup><input name="title" required placeholder="Volunteer Meeting Snacks" /></label>
-            <label>Category <sup>*</sup><select name="category" required defaultValue=""><option value="" disabled>Choose category</option><option>Snacks &amp; Beverages</option><option>Event supplies</option><option>Food</option><option>Venue</option><option>Printing</option><option>Travel</option><option>Materials</option><option>Other</option></select></label>
-            <label>Amount <sup>*</sup><span className="expense-reference-money"><b>$</b><input name="amount" type="number" min="1" step="0.01" required placeholder="85.00" /></span></label>
+            <label>Expense title <sup>*</sup><span className="expense-field-control"><Tag size={20} /><input name="title" required placeholder="e.g. Volunteer Meeting Snacks" /></span></label>
+            <label>Category <sup>*</sup><span className="expense-field-control"><WalletCards size={20} /><select name="category" required defaultValue=""><option value="" disabled>Choose category</option><option>Snacks &amp; Beverages</option><option>Event supplies</option><option>Food</option><option>Venue</option><option>Printing</option><option>Travel</option><option>Materials</option><option>Other</option></select></span></label>
+            <label>Amount <sup>*</sup><span className="expense-reference-money"><b><IndianRupee size={19} /></b><input name="amount" type="number" min="1" step="0.01" required placeholder="e.g. 85.00" /></span></label>
             <div className="expense-reference-date"><span>Expense date <sup>*</sup></span><DatePicker name="expenseDate" required placeholder="Choose expense date" quickOptions={[{ label: 'Yesterday', offsetDays: -1 }, { label: 'Last week', offsetDays: -7 }]} /></div>
-            <label>Vendor / paid to <sup>*</sup><input name="vendor" placeholder="Fresh Foods Market" /></label>
-            <label className="expense-reference-payment">Payment method <sup>*</sup><select name="paymentMethod" defaultValue="Personal card"><option value="Personal card">Personal Card (Reimbursement)</option><option>Cash</option><option>Check</option><option>PayPal</option><option>Bank transfer</option><option>Other</option></select></label>
-            <label className="expense-reference-reimburse">Reimburse to <sup>*</sup><input name="reimbursementTo" defaultValue={user?.email || ''} placeholder="volunteer@example.com" /></label>
-            <label className="expense-reference-description">Description <sup>*</sup><textarea name="description" required minLength="10" maxLength="320" placeholder="Purchased snacks and drinks for volunteer orientation meeting." /></label>
+            <label>Vendor / paid to <sup>*</sup><span className="expense-field-control"><UserRound size={20} /><input name="vendor" placeholder="e.g. Fresh Foods Market" /></span></label>
+            <label className="expense-reference-payment">Payment method <sup>*</sup><span className="expense-field-control"><CreditCard size={20} /><select name="paymentMethod" defaultValue="Personal card"><option value="Personal card">Personal Card (Reimbursement)</option><option>Cash</option><option>Check</option><option>PayPal</option><option>Bank transfer</option><option>Other</option></select></span></label>
+            <label className="expense-reference-reimburse">Reimburse to <sup>*</sup><span className="expense-field-control"><Mail size={20} /><input name="reimbursementTo" defaultValue={user?.email || ''} placeholder="volunteer@example.com" /></span></label>
+            <label className="expense-reference-description">Description <sup>*</sup><span className="expense-description-control"><PenLine size={20} /><textarea name="description" required minLength="10" maxLength="320" placeholder="Purchased snacks and drinks for volunteer orientation meeting." onChange={(event) => setExpenseDescriptionLength(event.target.value.length)} /><small>{expenseDescriptionLength}/320</small></span></label>
             <div className="expense-reference-upload-field">
               <span>Receipt upload <sup>*</sup></span>
               <label
@@ -5214,13 +5273,15 @@ export default function AdminSectionPage({ view }) {
                 }}
               >
                 <input name="receipt" type="file" accept="application/pdf,image/png,image/jpeg" onChange={(event) => setExpenseReceiptName(event.target.files?.[0]?.name || '')} />
-                <CloudUpload size={48} />
-                <strong>{expenseReceiptName || 'Drag and drop a receipt here'}</strong>
-                <span>{expenseReceiptName ? 'Click to choose a different file' : <>or <b>click to browse</b></>}</span>
-                <small>PDF, JPG or PNG (up to 8 MB)</small>
+                <span className="expense-dropzone-upload"><CloudUpload size={52} /></span>
+                <span className="expense-dropzone-copy"><strong>{expenseReceiptName || 'Drag and drop a receipt here'}</strong><span>{expenseReceiptName ? 'Click to choose a different file' : <>or <b>Click to browse</b></>}</span><small>PDF, JPG or PNG (up to 8 MB)</small></span>
+                <span className="expense-dropzone-status"><ReceiptText size={42} /><span><strong>{expenseReceiptName ? 'Receipt selected' : 'Receipt upload'}</strong><small>{expenseReceiptName || 'PDF, JPG or PNG'}</small></span></span>
               </label>
             </div>
-            <button className="button primary expense-reference-submit" type="submit" disabled={expenseSubmitting}><Send size={22} />{expenseSubmitting ? 'Submitting...' : 'Submit expense'}</button>
+            <div className="expense-reference-actions">
+              <button className="button secondary expense-reference-reset" type="button" onClick={() => { setExpenseFormVersion((value) => value + 1); setExpenseDescriptionLength(0); setExpenseReceiptName(''); setExpenseError(''); setExpenseSaved(false); }}><RotateCcw size={20} /> Reset</button>
+              <button className="button primary expense-reference-submit" type="submit" disabled={expenseSubmitting}><Send size={22} />{expenseSubmitting ? 'Submitting...' : 'Submit expense'}</button>
+            </div>
           </div>
           {expenseError && <p className="form-error">{expenseError}</p>}
           {expenseSaved && <p className="success">Expense submitted for admin review.</p>}
@@ -5254,7 +5315,7 @@ export default function AdminSectionPage({ view }) {
   if (view === 'events') {
     return (
       <>
-        <PageHeader area="Event" title="Manage events" action={<button className="button primary" type="button" onClick={() => setModalType('event')}>Create</button>} />
+        <PageHeader area="Event" title="Manage events" action={<div className="admin-header-actions"><button className="button secondary" type="button" onClick={() => setModalType('event-flyer')}>Create flyer</button><button className="button primary" type="button" onClick={() => setModalType('event')}>Create event</button></div>} />
         <AdminTable
           title="Events"
           rows={allEvents}
@@ -5284,6 +5345,7 @@ export default function AdminSectionPage({ view }) {
           ]}
         />
         {modalType === 'event' && <CreateModal type="event" onClose={() => setModalType(null)} onCreated={() => { refresh(); setModalType(null); }} />}
+        {modalType === 'event-flyer' && <EventFlyerModal events={allEvents} onClose={() => setModalType(null)} onSave={updateEvent} onCreated={() => { refresh(); setModalType(null); }} />}
         {editRecord?.kind === 'event' && (
           <AdminEditModal
             kind="event"
@@ -6711,7 +6773,9 @@ export default function AdminSectionPage({ view }) {
   }
 
   if (view === 'seats') {
-    const seatCapacity = Math.max(0, Number(selectedSeatEvent.capacity || selectedSeatEvent.totalSeats || selectedSeatEvent.seats || 0));
+    const layoutRows = Math.max(1, Math.min(30, Number(seatLayoutRows) || 1));
+    const layoutColumns = Math.max(1, Math.min(30, Number(seatLayoutColumns) || 1));
+    const seatCapacity = layoutRows * layoutColumns;
     const registrationPool = [...new Map([...seatApiRegistrations, ...registrations].map((row, index) => [row.id || getRegistrationKey(row, index), row])).values()];
     const eventRegistrationRows = registrationPool.filter((row) => (
       String(row.eventId || '') === String(selectedSeatEventId)
@@ -6743,10 +6807,15 @@ export default function AdminSectionPage({ view }) {
       };
     };
 
-    const generatedSeats = Array.from({ length: seatCapacity }, (_, index) => {
-      const seatNumber = String(index + 1);
-      return toSeatRow(seatRecordMap.get(seatNumber), seatNumber);
+    const seatMapRows = Array.from({ length: layoutRows }, (_, rowIndex) => {
+      const rowLabel = `Row ${String.fromCharCode(65 + rowIndex)}`;
+      const seats = Array.from({ length: layoutColumns }, (_, columnIndex) => {
+        const seatNumber = String((rowIndex + 1) * 100 + columnIndex + 1);
+        return { ...toSeatRow(seatRecordMap.get(seatNumber), seatNumber), rowLabel, columnNumber: columnIndex + 1 };
+      });
+      return { rowLabel, seats };
     });
+    const generatedSeats = seatMapRows.flatMap((row) => row.seats);
     const generatedSeatNumbers = new Set(generatedSeats.map((seat) => seat.seatNumber));
     const extraSavedSeats = seatRecords
       .filter((seat) => !generatedSeatNumbers.has(String(seat.seat_number || seat.seatNumber)))
@@ -6759,6 +6828,7 @@ export default function AdminSectionPage({ view }) {
     const availableSeats = seatRows.filter((seat) => /^available$/i.test(seat.status) && (!seat.assignedTo || seat.assignedTo === '-')).length;
     const seatPrograms = summarizeBy(seatRows, 'program', 4);
     const selectedSeat = seatRows.find((seat) => seat.seatNumber === selectedSeatNumber) || seatRows.find((seat) => seat.status === 'Available') || seatRows[0] || {};
+    const seatEventImage = selectedSeatEvent.image || selectedSeatEvent.imageUrl || selectedSeatEvent.poster || selectedSeatEvent.coverImage || selectedSeatEvent.thumbnail || '';
     return (
       <>
         <PageHeader root="Welcome Desk" area="Seats" title="Seat management" />
@@ -6766,77 +6836,94 @@ export default function AdminSectionPage({ view }) {
         {seatNotice && <p className="admin-inline-message">{seatNotice}</p>}
         {seatError && <p className="admin-inline-message error">{seatError}</p>}
         <section className="seat-control-panel admin-page-panel">
-          <div>
-            <span>Step 1</span>
+          <div className="seat-event-picker">
+            <span className="seat-step-label">Step 1</span>
             <label>Choose event
-              <select value={seatEventTitle} onChange={(event) => setSeatEventTitle(event.target.value)}>
-                {eventOptions.map((item) => (
-                  <option key={item.title} value={item.title}>{item.title}</option>
-                ))}
-              </select>
+              <div className="seat-event-select-wrap">
+                {seatEventImage ? <img src={seatEventImage} alt="" /> : <span className="seat-event-image-fallback"><CalendarDays size={25} /></span>}
+                <select value={seatEventTitle} onChange={(event) => setSeatEventTitle(event.target.value)}>
+                  {eventOptions.map((item) => (
+                    <option key={item.title} value={item.title}>{item.title}</option>
+                  ))}
+                </select>
+              </div>
             </label>
           </div>
-          <div>
-            <span>Event capacity</span>
+          <div className="seat-capacity-summary">
+            <span><Crown size={19} /> Event capacity</span>
             <strong>{seatCapacity || 'Not set'}</strong>
             <small>Event ID: {selectedSeatEventId}</small>
+            <div className="seat-layout-quick-controls">
+              <label>Rows<input type="number" min="1" max="30" value={seatLayoutRows} onChange={(event) => setSeatLayoutRows(event.target.value)} /></label>
+              <label>Columns<input type="number" min="1" max="30" value={seatLayoutColumns} onChange={(event) => setSeatLayoutColumns(event.target.value)} /></label>
+              <button className="button secondary" type="button" onClick={saveSeatLayout}>Apply</button>
+            </div>
             {!seatCapacity && <small>Set capacity in Event Management before creating new seats.</small>}
           </div>
-          <div>
-            <span>Registered attendees</span>
+          <div className="seat-attendee-summary">
+            <span><UsersRound size={19} /> Registered attendees</span>
             <strong>{eventRegistrationRows.length}</strong>
             <small>{eventRegistrationRows.length ? 'Ready to assign' : 'No registrations found for this event'}</small>
           </div>
         </section>
-        <section className="admin-dashboard-hero-grid">
-          <article><UsersRound size={24} /><span>Total seats</span><strong>{seatRows.length}</strong></article>
-          <article><CalendarDays size={24} /><span>Assigned</span><strong>{assignedSeats}</strong></article>
-          <article><ReceiptText size={24} /><span>Available</span><strong>{availableSeats}</strong></article>
-          <article><Megaphone size={24} /><span>Checked in</span><strong>{checkedInSeats}</strong></article>
+        <section className="admin-dashboard-hero-grid seat-stat-grid">
+          <article><UsersRound size={24} /><span>Total seats</span><strong>{seatRows.length}</strong><ChevronRight size={18} /></article>
+          <article><CalendarDays size={24} /><span>Assigned</span><strong>{assignedSeats}</strong><ChevronRight size={18} /></article>
+          <article><ReceiptText size={24} /><span>Available</span><strong>{availableSeats}</strong><ChevronRight size={18} /></article>
+          <article><ClipboardCheck size={24} /><span>Checked in</span><strong>{checkedInSeats}</strong><ChevronRight size={18} /></article>
         </section>
         <section className="seat-analytics-grid">
           <article className="seat-map-card">
             <div className="panel-mini-heading">
-              <span>Seat map</span>
-              <strong>{seatRows.length || 0} seats</strong>
+              <span className="seat-map-step"><b>Step 1</b>Choose Seat</span>
+              <div className="seat-map-legend" aria-label="Seat status legend">
+                <span><i className="available" />Available</span>
+                <span><i className="selected" />Selected</span>
+                <span><i className="assigned" />Assigned</span>
+                <span><i className="blocked" />Blocked</span>
+              </div>
             </div>
-            <div className="seat-map">
-              {seatRows.map((seat, index) => {
-                const occupied = seat.assignedTo && seat.assignedTo !== '-';
-                const checked = /checked/i.test(seat.status || '');
-                return (
-                  <button
-                    key={`${seat.seatNumber || index}-${index}`}
-                    type="button"
-                    className={seat.seatNumber === selectedSeatNumber ? 'seat-dot is-selected' : checked ? 'seat-dot is-checked' : occupied ? 'seat-dot is-assigned' : 'seat-dot'}
-                    title={`${seat.seatNumber || index + 1}: ${seat.assignedTo && seat.assignedTo !== '-' ? seat.assignedTo : 'Available'}`}
-                    onClick={() => {
-                      setSelectedSeatNumber(String(seat.seatNumber || index + 1));
-                      setSelectedSeatRegistrationId(seat.registrationId || '');
-                      setSelectedSeatAssignedName(seat.registrationId ? '' : (occupied ? seat.assignedTo : ''));
-                    }}
-                  >
-                    {seat.seatNumber || index + 1}
-                  </button>
-                );
-              })}
-              {!seatLoading && seatLoaded && !seatRows.length && (
-                <div className="seat-map-empty">No seats configured. Set this event's capacity in Event Management first.</div>
-              )}
+            <div className="seat-map seat-layout-map">
+              {seatMapRows.map((row) => (
+                <div className="seat-map-row" key={row.rowLabel}>
+                  <strong>{row.rowLabel}</strong>
+                  <div className="seat-map-row-seats" style={{ '--seat-columns': layoutColumns }}>
+                    {row.seats.map((seat) => {
+                      const occupied = seat.assignedTo && seat.assignedTo !== '-';
+                      const blocked = /blocked/i.test(seat.status || '');
+                      const checked = /checked/i.test(seat.status || '');
+                      return (
+                        <button
+                          key={seat.seatNumber}
+                          type="button"
+                          className={seat.seatNumber === selectedSeatNumber ? 'seat-dot is-selected' : blocked ? 'seat-dot is-blocked' : checked ? 'seat-dot is-checked' : occupied ? 'seat-dot is-assigned' : 'seat-dot'}
+                          title={`${seat.seatNumber}: ${seat.assignedTo && seat.assignedTo !== '-' ? seat.assignedTo : 'Available'}`}
+                          onClick={() => {
+                            setSelectedSeatNumber(String(seat.seatNumber));
+                            setSelectedSeatRegistrationId(seat.registrationId || '');
+                            setSelectedSeatAssignedName(seat.registrationId ? '' : (occupied ? seat.assignedTo : ''));
+                          }}
+                        >
+                          {seat.seatNumber}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </article>
-          <article className="seat-program-card">
+          <article className="seat-program-card selected-seat-card">
             <div className="panel-mini-heading">
-              <span>Program distribution</span>
-              <strong>{seatPrograms.length}</strong>
+              <span><Armchair size={20} /> Selected seat</span>
             </div>
-            {seatPrograms.length ? seatPrograms.map((program) => (
-              <div className="program-progress-row" key={program.label}>
-                <strong>{program.label}</strong>
-                <div className="progress-track"><span style={{ width: `${Math.min(100, (program.count / Math.max(1, seatRows.length)) * 100)}%` }} /></div>
-                <small>{program.count} seat(s)</small>
-              </div>
-            )) : <p className="profile-helper">No seat assignments yet.</p>}
+            <div className="selected-seat-summary">
+              <Armchair size={53} />
+              <strong>{selectedSeat.seatNumber || '—'}</strong>
+              <span>{selectedSeat.rowLabel || 'Select a seat'}{selectedSeat.seatNumber ? ` · Seat ${selectedSeat.seatNumber}` : ''}</span>
+              <hr />
+              <p>{selectedSeat.seatNumber ? selectedSeat.assignedTo && selectedSeat.assignedTo !== '-' ? `Assigned to ${selectedSeat.assignedTo}` : 'Seat selected successfully!' : 'Click a seat in the map to select it.'}</p>
+            </div>
           </article>
         </section>
         <form className="seat-assignment-panel" onSubmit={handleSeatSubmit}>
@@ -6847,6 +6934,15 @@ export default function AdminSectionPage({ view }) {
           </div>
           <input name="eventId" type="hidden" value={selectedSeatEventId} readOnly />
           <div className="admin-form-grid">
+            <label>Assign to registered attendee
+              <select name="registrationId" value={selectedSeatRegistrationId} onChange={(event) => {
+                setSelectedSeatRegistrationId(event.target.value);
+                if (event.target.value) setSelectedSeatAssignedName('');
+              }} disabled={!seatLoaded || !seatRows.length}>
+                <option value="">Keep available</option>
+                {eventRegistrationRows.map((row, index) => <option key={row.id || getRegistrationKey(row, index)} value={row.id || ''}>{row.familyMember || row.studentName || row.parentName || row.email} - {row.email}</option>)}
+              </select>
+            </label>
             <label>Seat number
               <select name="seatNumber" value={selectedSeatNumber || selectedSeat.seatNumber || ''} onChange={(event) => {
                 const nextNumber = event.target.value;
@@ -6857,15 +6953,6 @@ export default function AdminSectionPage({ view }) {
               }} required disabled={!seatLoaded || !seatRows.length}>
                 <option value="" disabled>Select seat</option>
                 {seatRows.map((seat) => <option key={seat.seatNumber} value={seat.seatNumber}>Seat {seat.seatNumber} - {seat.assignedTo && seat.assignedTo !== '-' ? seat.assignedTo : 'Available'}</option>)}
-              </select>
-            </label>
-            <label>Assign to registered attendee
-              <select name="registrationId" value={selectedSeatRegistrationId} onChange={(event) => {
-                setSelectedSeatRegistrationId(event.target.value);
-                if (event.target.value) setSelectedSeatAssignedName('');
-              }} disabled={!seatLoaded || !seatRows.length}>
-                <option value="">Keep available</option>
-                {eventRegistrationRows.map((row, index) => <option key={row.id || getRegistrationKey(row, index)} value={row.id || ''}>{row.familyMember || row.studentName || row.parentName || row.email} - {row.email}</option>)}
               </select>
             </label>
             <label>Assigned name override
@@ -7898,6 +7985,12 @@ export default function AdminSectionPage({ view }) {
     { label: 'Phone verification needed', complete: Boolean(profile.phone || user?.phone), icon: Phone }
   ];
   const personalProfileCompletion = Math.round((personalProfileChecks.filter((item) => item.complete).length / personalProfileChecks.length) * 100);
+  const personalDashboardMetrics = [
+    { label: 'My registrations', detail: 'Events and classes', value: userRegistrations.length, icon: UsersRound, href: '/admin/registration-classes' },
+    { label: 'My classes', detail: 'Current enrolments', value: userClassRegistrations.length, icon: GraduationCap, href: '/admin/registration-classes' },
+    { label: 'Upcoming events', detail: 'Community calendar', value: dashboardUpcomingEvents.length, icon: CalendarDays, href: '/events' },
+    { label: 'Profile complete', detail: 'Account readiness', value: `${personalProfileCompletion}%`, icon: CheckCircle, href: '/admin/profile' }
+  ];
   const personalNotifications = [
     ...userRegistrations.slice(0, 2).map((row, index) => ({
       id: getRegistrationKey(row, index),
@@ -7920,6 +8013,7 @@ export default function AdminSectionPage({ view }) {
   return (
     <div className="member-dashboard-page kb-overview-dashboard">
       <header className="kb-overview-heading">
+        <span className="kb-overview-heading-yaksha" aria-hidden="true" />
         <div>
           <h1>Namaskara, {dashboardGreetingName}</h1>
           <p>Stay connected with your Kannada community.</p>
@@ -7943,6 +8037,19 @@ export default function AdminSectionPage({ view }) {
             <Link className={`member-dashboard-metric${card.warning ? ' is-warning' : ''}`} to={card.href} key={card.label}>
               <span className="member-dashboard-metric-icon"><Icon size={22} /></span>
               <span><strong>{card.value.toLocaleString()}</strong><small>{card.label}</small><em>{card.detail}</em></span>
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          );
+        })}
+      </section>}
+
+      {activeDashboardMode === 'personal' && canViewDashboardModule('myActivity', 'events') && <section className="member-dashboard-metrics kb-overview-metrics" aria-label="My dashboard summary">
+        {personalDashboardMetrics.map((card) => {
+          const Icon = card.icon;
+          return (
+            <Link className="member-dashboard-metric" to={card.href} key={card.label}>
+              <span className="member-dashboard-metric-icon"><Icon size={22} /></span>
+              <span><strong>{card.value}</strong><small>{card.label}</small><em>{card.detail}</em></span>
               <ChevronRight size={16} aria-hidden="true" />
             </Link>
           );
@@ -8115,6 +8222,108 @@ function CreateModal({ type, onClose, onCreated }) {
           <X size={20} />
         </button>
         <AdminCreateForm type={type} onCreated={onCreated} />
+      </div>
+    </div>
+  );
+}
+
+function EventFlyerModal({ events: eventRows, onClose, onSave, onCreated }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError('');
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const eventKey = String(data.get('eventKey') || '');
+    const selectedEvent = eventRows.find((item) => String(item.id || item.eventId || item.urlKey || item.title) === eventKey);
+    const flyerFile = data.get('flyer');
+    const imageError = validateImageFile(flyerFile);
+
+    if (!selectedEvent) {
+      setError('Choose the event that this flyer belongs to.');
+      return;
+    }
+    if (imageError) {
+      setError(imageError);
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const dataUrl = await readFileAsDataUrl(flyerFile);
+      let photo = dataUrl;
+      if (dataUrl) {
+        try {
+          const upload = await apiUploadFile({
+            dataUrl,
+            fileName: flyerFile.name,
+            container: 'assets',
+            directory: 'events'
+          });
+          photo = upload.url || dataUrl;
+        } catch {
+          photo = dataUrl;
+        }
+      }
+      const currentRegistration = selectedEvent.registrationInfo || selectedEvent.registration_info || {};
+      const currentDetails = currentRegistration.eventDetails || currentRegistration.event_details || {};
+      const registrationInfo = {
+        ...currentRegistration,
+        eventDetails: {
+          ...currentDetails,
+          posterEyebrow: cleanText(data.get('posterEyebrow')),
+          kannadaTitle: cleanText(data.get('kannadaTitle')),
+          subtitle: cleanText(data.get('subtitle')),
+          venueLabel: cleanText(data.get('venueLabel')),
+          eventTimeLabel: cleanText(data.get('eventTimeLabel')),
+          lunchTime: cleanText(data.get('lunchTime')),
+          mealDetails: cleanText(data.get('mealDetails')),
+          culturalTime: cleanText(data.get('culturalTime')),
+          culturalProgram: cleanText(data.get('culturalProgram')),
+          agenda: cleanText(data.get('agenda')),
+          invitationMessage: cleanText(data.get('invitationMessage')),
+          registrationCta: cleanText(data.get('registrationCta')) || 'Register now',
+          registrationUrl: cleanText(data.get('registrationUrl'))
+        }
+      };
+      await onSave(selectedEvent, { photo, registrationUrl: cleanText(data.get('registrationUrl')), registrationInfo });
+      onCreated?.();
+    } catch (saveError) {
+      setError(saveError.message || 'Could not save this event flyer.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="popup-backdrop" role="presentation">
+      <div className="popup-panel event-flyer-modal" role="dialog" aria-modal="true" aria-label="Create event flyer">
+        <button className="popup-close" type="button" aria-label="Close popup" onClick={onClose}><X size={20} /></button>
+        <form className="admin-create-form" onSubmit={handleSubmit}>
+          <ModalTitle>Create event flyer</ModalTitle>
+          <p className="admin-form-note">Create the event first. Then attach its flyer and flyer-specific information here.</p>
+          <div className="admin-form-grid">
+            <label>Event <select name="eventKey" required defaultValue=""><option value="" disabled>Choose an event</option>{eventRows.map((item, index) => <option key={item.id || item.eventId || item.title || index} value={item.id || item.eventId || item.urlKey || item.title}>{item.title || 'Untitled event'}</option>)}</select></label>
+            <label>Flyer image <small>(JPG or PNG)</small><input name="flyer" type="file" accept="image/png,image/jpeg" required /></label>
+            <label>Poster eyebrow / presenter<input name="posterEyebrow" placeholder="Kannada Bharati presents" /></label>
+            <label>Kannada / poster title<input name="kannadaTitle" placeholder="ಮಕರ ಸಂಕ್ರಾಂತಿ ಹಾಗೂ ಭಾರತ ಗಣರಾಜ್ಯೋತ್ಸವ" /></label>
+            <label>Short event subtitle<input name="subtitle" placeholder="Celebrating harvest, harmony and national pride" /></label>
+            <label>Venue label<input name="venueLabel" placeholder="Bothell High School, WA" /></label>
+            <label>Display time note<input name="eventTimeLabel" placeholder="Sunday, Feb 7, 2027 · 12:00 PM – 6:00 PM" /></label>
+            <label>Lunch time<input name="lunchTime" placeholder="12:00 PM – 3:00 PM" /></label>
+            <label>Meal / food details<input name="mealDetails" placeholder="Authentic South Indian banana leaf lunch" /></label>
+            <label>Cultural programme time<input name="culturalTime" placeholder="3:00 PM – 6:00 PM" /></label>
+            <label>Cultural programme<input name="culturalProgram" placeholder="Dance, singing, drama and more art forms" /></label>
+            <label>Registration button text<input name="registrationCta" defaultValue="Register now" /></label>
+            <label>External registration link<input name="registrationUrl" type="url" placeholder="https://..." /></label>
+          </div>
+          <label>Programme schedule<textarea name="agenda" rows="4" placeholder={'12:00 PM – 3:00 PM | Lunch\n3:00 PM – 6:00 PM | Cultural programmes'} /></label>
+          <label>Invitation message<textarea name="invitationMessage" rows="3" placeholder="Join us with your family and friends to celebrate our heritage!" /></label>
+          <button className="button primary" type="submit" disabled={saving}>{saving ? 'Saving flyer...' : 'Save flyer'}</button>
+          {error && <p className="form-error">{error}</p>}
+        </form>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 
 function pad(value) {
   return String(value).padStart(2, '0');
@@ -94,7 +94,9 @@ export default function DatePicker({
     const firstOfMonth = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
     const start = new Date(firstOfMonth);
     start.setDate(start.getDate() - start.getDay());
-    return Array.from({ length: 42 }, (_item, index) => {
+    const daysInMonth = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0).getDate();
+    const calendarCells = Math.ceil((firstOfMonth.getDay() + daysInMonth) / 7) * 7;
+    return Array.from({ length: calendarCells }, (_item, index) => {
       const date = new Date(start);
       date.setDate(start.getDate() + index);
       return date;
@@ -146,6 +148,7 @@ export default function DatePicker({
         >
           <CalendarDays size={18} aria-hidden="true" />
           <span>{displayValue}</span>
+          <ChevronDown className="kb-date-trigger-chevron" size={18} aria-hidden="true" />
         </button>
         {open && (
           <div className="kb-date-popover kb-month-popover" role="dialog" aria-label="Choose birth month and year">
@@ -281,6 +284,7 @@ export default function DatePicker({
       >
         <CalendarDays size={18} />
         <span>{displayValue}</span>
+        <ChevronDown className="kb-date-trigger-chevron" size={18} aria-hidden="true" />
       </button>
       {open && (
         <div className="kb-date-popover">
@@ -302,7 +306,7 @@ export default function DatePicker({
                   type="button"
                   disabled={disabled}
                   className={[
-                    date.getMonth() !== viewDate.getMonth() ? 'is-muted' : '',
+                    date.getMonth() !== viewDate.getMonth() ? 'is-muted' : 'is-current-month',
                     sameDay(date, selectedDate) ? 'is-selected' : '',
                     sameDay(date, new Date()) ? 'is-today' : ''
                   ].filter(Boolean).join(' ')}

@@ -46,6 +46,16 @@ function getFeeAmount(item) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+function getClassSummary(item) {
+  const fallback = `${item.title} classes for Kannada Bharati families and community learners.`;
+  const text = String(item.focus || item.description || fallback).trim();
+  // Older class records may contain the entire registration procedure inside
+  // their short description. Keep list cards concise; the full procedure is
+  // rendered deliberately in the Details modal below.
+  const processStart = text.search(/\bclass\s+registration\s+process\s*:?/i);
+  return (processStart >= 0 ? text.slice(0, processStart) : text).trim() || fallback;
+}
+
 function getDateBadge(value) {
   const match = String(value || '').match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})/i);
   return match ? { month: match[1].slice(0, 3), day: match[2] } : { month: 'Open', day: 'Now' };
@@ -129,6 +139,7 @@ export default function ClassCard({ item, registerSignal = 0 }) {
   const registerUrl = `/register?program=${encodeURIComponent(item.title)}`;
   const feeText = getFeeText(item);
   const feeAmount = getFeeAmount(item);
+  const classSummary = getClassSummary(item);
   const dateBadge = getDateBadge(item.date);
   const user = getCurrentUser();
   const memberOptions = buildMemberOptions(user);
@@ -220,7 +231,7 @@ export default function ClassCard({ item, registerSignal = 0 }) {
       await saveRegistration(record);
       setGuestSaved(true);
       setActiveModal(null);
-      showRegistrationToast('success', 'Guest registration submitted', 'We saved the registration and sent the email confirmation.');
+      showRegistrationToast('success', 'Guest registration submitted', 'We saved the registration. Email shaale@kannadabharati.org with your preferred time slot, then wait for the approval email before donating.');
     } catch (error) {
       const message = /already registered/i.test(error.message || '')
         ? error.message
@@ -287,7 +298,7 @@ export default function ClassCard({ item, registerSignal = 0 }) {
       setMemberSaved(true);
       setShowGuestForm(false);
       setActiveModal(null);
-      showRegistrationToast('success', 'Registration submitted', 'We saved the class registration and sent the email confirmation.');
+      showRegistrationToast('success', 'Registration submitted', 'We saved the class registration. Email shaale@kannadabharati.org with your preferred time slot, then wait for the approval email before donating.');
     } catch (error) {
       const message = /already registered/i.test(error.message || '')
         ? error.message
@@ -311,7 +322,7 @@ export default function ClassCard({ item, registerSignal = 0 }) {
         </div>
         <div className="class-card-body">
           <h3>{item.title}</h3>
-          <p>{item.focus || `${item.title} classes for Kannada Bharati families and community learners.`}</p>
+          <p>{classSummary}</p>
           <ul className="icon-list">
             <li><Clock size={17} /> {item.time || item.date || 'Schedule to be announced'}</li>
             <li><MapPin size={17} /> {item.location || 'Virtual Google Classroom'}</li>
@@ -343,7 +354,7 @@ export default function ClassCard({ item, registerSignal = 0 }) {
                   <div>
                     <span>{item.category || 'Language'}</span>
                     <ModalTitle matchText="Class details">{item.title}</ModalTitle>
-                    <p>{item.focus || `${item.title} classes for Kannada Bharati families and community learners.`}</p>
+                    <p>{classSummary}</p>
                   </div>
                     <div className="class-detail-grid">
                       <article><span>Status</span><strong>{item.status || 'Open'}</strong></article>
@@ -359,9 +370,10 @@ export default function ClassCard({ item, registerSignal = 0 }) {
                   <h3>{tr('Registration process')}</h3>
                   <ol>
                     <li>{tr('Submit Registration')}</li>
-                    <li>Open your registrations from your account</li>
-                    <li>Complete the secure PayPal payment of <strong>{feeText}</strong></li>
-                    <li>Receive registration and payment confirmation by email</li>
+                    <li>Send your preferred time slot by email to <a href="mailto:shaale@kannadabharati.org">shaale@kannadabharati.org</a>.</li>
+                    <li>Wait for the <strong>Approved</strong> email as confirmation.</li>
+                    <li>After receiving the Approved email, donate <strong>{feeText}</strong>.</li>
+                    <li>Receive payment confirmation as proof of registration.</li>
                   </ol>
                 </section>
                 <div className="class-detail-actions">

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import {
   Banknote,
@@ -138,6 +138,8 @@ export default function AdminShell() {
   const [collapsedGroups, setCollapsedGroups] = useState(() => new Set(groups.map((group) => group.title)));
   const [sideCollapsed, setSideCollapsed] = useState(() => localStorage.getItem('kb-admin-side-collapsed') === 'true');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [flyoutGroup, setFlyoutGroup] = useState(null);
+  const sideMenuRef = useRef(null);
   const profileName = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim();
   const displayName = profileName || user?.name || user?.fullName || user?.email?.split('@')[0] || 'Member';
   const initials = displayName
@@ -150,22 +152,59 @@ export default function AdminShell() {
   const roleLabel = isAdmin(user) ? 'Administrator' : (user?.role || user?.roles?.[0] || 'Member');
 
   useEffect(() => {
-    setCollapsedGroups(new Set(visibleGroups.filter((group) => group.title !== activeGroupTitle).map((group) => group.title)));
-  }, [activeGroupTitle, visibleGroups]);
+    // Preserve the user's open/closed choices when the route changes. Newly
+    // available groups start closed, and removed groups are discarded.
+    setCollapsedGroups((current) => new Set(
+      visibleGroups
+        .filter((group) => current.has(group.title))
+        .map((group) => group.title)
+    ));
+  }, [userAccessKey]);
+
+  useEffect(() => {
+    // Entering a section opens its current group and closes the previous
+    // groups. A user can still collapse the current group manually; it is not
+    // reopened until they navigate to another page.
+    setCollapsedGroups(() => new Set(
+      visibleGroups
+        .filter((group) => group.title !== activeGroupTitle)
+        .map((group) => group.title)
+    ));
+  }, [activeGroupTitle, location.pathname, userAccessKey]);
 
   useEffect(() => {
     localStorage.setItem('kb-admin-side-collapsed', sideCollapsed ? 'true' : 'false');
   }, [sideCollapsed]);
 
   useEffect(() => {
-    const toggleSidebar = () => setSideCollapsed((value) => !value);
+    const toggleSidebar = () => {
+      setFlyoutGroup(null);
+      setSideCollapsed((value) => !value);
+    };
     window.addEventListener('kb:toggle-admin-sidebar', toggleSidebar);
     return () => window.removeEventListener('kb:toggle-admin-sidebar', toggleSidebar);
   }, []);
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setFlyoutGroup(null);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!sideCollapsed || !flyoutGroup) return undefined;
+    const closeFlyout = (event) => {
+      if (!sideMenuRef.current?.contains(event.target)) setFlyoutGroup(null);
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setFlyoutGroup(null);
+    };
+    window.addEventListener('pointerdown', closeFlyout);
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      window.removeEventListener('pointerdown', closeFlyout);
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [flyoutGroup, sideCollapsed]);
 
   if (!canUseAdminArea(user)) {
     return <Navigate to="/login" replace />;
@@ -176,18 +215,19 @@ export default function AdminShell() {
   }
 
   function isGroupOpen(group) {
-    return group.title === activeGroupTitle || !collapsedGroups.has(group.title);
+    return !collapsedGroups.has(group.title);
+  }
+
+  function closeNavigationGroups() {
+    setCollapsedGroups(new Set(visibleGroups.map((group) => group.title)));
   }
 
   function toggleGroup(groupTitle) {
+    if (sideCollapsed) {
+      setFlyoutGroup((current) => current === groupTitle ? null : groupTitle);
+      return;
+    }
     setCollapsedGroups((current) => {
-      if (sideCollapsed) {
-        const isOpen = groupTitle === activeGroupTitle || !current.has(groupTitle);
-        return isOpen
-          ? new Set(visibleGroups.map((group) => group.title))
-          : new Set(visibleGroups.filter((group) => group.title !== groupTitle).map((group) => group.title));
-      }
-
       const next = new Set(current);
       if (next.has(groupTitle)) next.delete(groupTitle);
       else next.add(groupTitle);
@@ -197,7 +237,7 @@ export default function AdminShell() {
 
   return (
     <div className={sideCollapsed ? 'admin-app-shell side-collapsed' : 'admin-app-shell'}>
-      <aside className={mobileMenuOpen ? 'admin-side-menu is-mobile-open' : 'admin-side-menu'}>
+      <aside ref={sideMenuRef} className={mobileMenuOpen ? 'admin-side-menu is-mobile-open' : 'admin-side-menu'}>
         <div className="admin-mobile-nav-header">
           <button
             className="admin-mobile-menu-toggle"
@@ -215,19 +255,20 @@ export default function AdminShell() {
         </div>
         <div className="admin-side-menu-content" id="admin-navigation-panel">
           {/* Sidebar branding and its duplicate collapse control intentionally live in the top header. */}
-          <NavLink className="admin-side-root" to="/admin" end data-label={tr('Dashboard')} title={sideCollapsed ? tr('Dashboard') : undefined}>
+          <NavLink className="admin-side-root" to="/admin" end data-label={tr('Dashboard')} title={sideCollapsed ? tr('Dashboard') : undefined} onClick={() => { setFlyoutGroup(null); closeNavigationGroups(); }}>
             <Gauge size={18} /> <span className="admin-nav-label">{tr('Dashboard')}</span>
           </NavLink>
           {visibleGroups.map((group) => {
             const Icon = group.icon;
             const open = isGroupOpen(group);
+            const flyoutOpen = sideCollapsed && flyoutGroup === group.title;
             const groupLabel = group.title === 'Admin' ? 'Administration' : group.title;
             return (
-              <section key={group.title} className={open ? 'admin-nav-group is-open' : 'admin-nav-group'} data-label={tr(groupLabel)}>
+              <section key={group.title} className={`${open ? 'admin-nav-group is-open' : 'admin-nav-group'}${activeGroupTitle === group.title ? ' is-active-group' : ''}${flyoutOpen ? ' is-flyout-open' : ''}`} data-label={tr(groupLabel)}>
                 <button
                   className="admin-nav-group-toggle"
                   type="button"
-                  aria-expanded={open}
+                  aria-expanded={sideCollapsed ? flyoutOpen : open}
                   aria-controls={`admin-nav-${group.title.toLowerCase().replace(/\s+/g, '-')}`}
                   onClick={() => toggleGroup(group.title)}
                   title={sideCollapsed ? tr(groupLabel) : undefined}
@@ -238,7 +279,7 @@ export default function AdminShell() {
                 </button>
                 <nav
                   id={`admin-nav-${group.title.toLowerCase().replace(/\s+/g, '-')}`}
-                  className={open ? 'admin-nav-links is-open' : 'admin-nav-links is-collapsed'}
+                  className={sideCollapsed ? 'admin-nav-links is-collapsed' : (open ? 'admin-nav-links is-open' : 'admin-nav-links is-collapsed')}
                   data-group-label={tr(groupLabel)}
                 >
                   {group.links.map((link) => {
@@ -249,6 +290,7 @@ export default function AdminShell() {
                         to={link.to}
                         end={link.to === '/admin'}
                         title={sideCollapsed ? tr(link.label) : undefined}
+                        onClick={() => setFlyoutGroup(null)}
                         className={({ isActive }) => (isActive || pathMatchesLink(location.pathname, link) ? 'active' : undefined)}
                       >
                         <LinkIcon size={16} />
@@ -275,6 +317,14 @@ export default function AdminShell() {
           </div>
         </div>
       </aside>
+      {sideCollapsed && flyoutGroup && (
+        <button
+          className="admin-sidebar-flyout-dismiss"
+          type="button"
+          aria-label={tr('Close navigation menu')}
+          onClick={() => setFlyoutGroup(null)}
+        />
+      )}
       {mobileMenuOpen && (
         <button
           className="admin-mobile-nav-backdrop"

@@ -2027,111 +2027,231 @@ main {
 
 .announcement-strip {
   position: relative;
-  overflow: hidden;
-  border-top: 1px solid rgba(229, 165, 27, 0.2);
-  border-bottom: 1px solid rgba(229, 165, 27, 0.22);
-  padding: 10px 0;
-  background:
-    radial-gradient(circle at 16% 20%, rgba(229, 165, 27, 0.18), transparent 24%),
-    linear-gradient(90deg, #fff6da 0%, #f9fbf4 44%, #eef7f2 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.76);
+  overflow: visible;
+  margin: 0;
+  padding: 4px clamp(10px, 1.2vw, 20px);
+  border: 0;
+  background: #063f3c;
+  box-shadow: none;
 }
 
 .announcement-strip::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 -35%;
-  width: 30%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
-  animation: announcementSweep 4.8s ease-in-out infinite;
-  pointer-events: none;
+  display: none;
 }
 
 .announcement-strip::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--teal), var(--gold), var(--red), var(--teal));
-  background-size: 220% 100%;
-  animation: announcementLine 6s linear infinite;
+  display: none;
 }
 
 .announcement-viewport {
   position: relative;
   z-index: 1;
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0 auto;
 }
 
 .announcement-track {
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 4vw, 46px);
-  width: max-content;
-  padding-inline: clamp(18px, 4vw, 52px);
-  animation: announcementMarquee 28s linear infinite;
+  display: contents;
 }
 
 .announcement-card {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 14px;
-  flex: 0 0 auto;
-  min-width: max-content;
-  border: 1px solid rgba(7, 63, 60, 0.1);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 34px;
+  gap: 8px;
+  border: 1px solid #e9bd35;
   border-radius: 999px;
-  padding: 8px 10px 8px 8px;
+  padding: 2px 5px 2px 3px;
   color: var(--teal);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 10px 28px rgba(7, 63, 60, 0.08);
-  text-align: center;
+  background: #fffdf4;
+  box-shadow: 0 4px 12px rgba(0, 18, 15, 0.26);
   white-space: nowrap;
-  animation: announcementDrop 420ms ease both;
-}
-
-.announcement-strip:hover .announcement-track,
-.announcement-strip:hover a,
-.announcement-strip:hover::before,
-.announcement-strip:hover::after {
-  animation-play-state: paused;
+  animation: announcementEnter 420ms cubic-bezier(.2, .8, .2, 1) both, announcementGlow 3.2s ease-in-out 560ms infinite;
 }
 
 .announcement-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  border: 1px solid rgba(7, 63, 60, 0.12);
+  align-self: stretch;
+  gap: 6px;
+  min-height: 27px;
+  padding: 0 12px;
+  border: 1px solid rgba(237, 194, 72, 0.72);
   border-radius: 999px;
-  padding: 6px 11px;
-  color: var(--teal);
-  background: #eaf5f1;
-  font-size: 0.76rem;
+  color: #fff6c9;
+  background: linear-gradient(135deg, #006154, #003f39);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.18);
+  font-size: 0.61rem;
+  font-weight: 850;
+  text-transform: none;
+}
+
+.announcement-new {
+  padding: 3px 7px;
+  border-radius: 5px;
+  color: #684500;
+  background: #ffd75b;
+  font-size: 0.54rem;
   font-weight: 950;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
+  animation: announcementNewPulse 2.2s ease-in-out infinite;
 }
 
-.announcement-card strong {
-  font-size: 0.98rem;
-  font-weight: 950;
+.announcement-card strong,
+.announcement-message-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: #0a5147;
+  font-size: clamp(0.58rem, 0.75vw, 0.69rem);
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.announcement-strip a {
-  border-radius: 999px;
-  padding: 8px 16px;
-  color: #fff;
-  background:
-    linear-gradient(135deg, var(--teal), #0d6d65);
-  box-shadow: 0 10px 24px rgba(7, 63, 60, 0.18);
-  font-size: 0.84rem;
-  font-weight: 900;
+.announcement-message-link {
   text-decoration: none;
-  transform-origin: center;
-  animation: announcementPulse 2.7s ease-in-out infinite;
 }
 
-.announcement-strip a:hover {
-  transform: translateY(-1px) scale(1.03);
+.announcement-message-link:hover {
+  color: #9a6000;
+  text-decoration: underline;
+}
+
+.announcement-next-link {
+  display: block;
+  min-width: 0;
+  max-width: 30%;
+  overflow: hidden;
+  padding-left: 12px;
+  border-left: 1px solid rgba(9, 77, 68, 0.26);
+  color: #0a5147;
+  font-size: clamp(0.56rem, 0.7vw, 0.66rem);
+  font-weight: 700;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.announcement-next-link:hover {
+  color: #9a6000;
+  text-decoration: underline;
+}
+
+.announcement-age {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  display: none;
+  border-left: 1px solid rgba(9, 77, 68, 0.22);
+  color: #4d6e68;
+  font-size: 0.66rem;
+  font-weight: 750;
+}
+
+.announcement-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.announcement-controls button {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgba(205, 157, 35, 0.62);
+  border-radius: 50%;
+  color: #0a5147;
+  background: #fffdf5;
+  cursor: pointer;
+}
+
+.announcement-controls button:hover,
+.announcement-controls button:focus-visible {
+  color: #fff;
+  background: #086153;
+  outline: none;
+}
+
+@keyframes announcementEnter {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes announcementGlow {
+  0%, 100% { box-shadow: 0 4px 12px rgba(0, 18, 15, 0.26), inset 0 1px rgba(255, 255, 255, 0.74); }
+  50% { box-shadow: 0 5px 15px rgba(234, 188, 50, 0.22), inset 0 1px rgba(255, 255, 255, 0.9); }
+}
+
+@keyframes announcementNewPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 215, 91, 0.55); }
+  50% { transform: scale(1.06); box-shadow: 0 0 0 4px rgba(255, 215, 91, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-card,
+  .announcement-new {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .announcement-next-link {
+    display: none;
+  }
+
+  .announcement-card {
+    gap: 6px;
+  }
+
+  .announcement-message-link,
+  .announcement-card strong {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .announcement-kicker {
+    width: 30px;
+    min-width: 30px;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .announcement-kicker svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .announcement-new {
+    padding-inline: 5px;
+  }
+}
+
+/* On the home route, the update bar belongs to the opening cultural scene.
+   Keep the hero artwork visible behind it instead of adding a separate band. */
+.site-shell.is-home-route .announcement-strip {
+  z-index: 8;
+  margin-bottom: -42px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-shell.is-home-route .announcement-card {
+  background: rgba(255, 253, 244, 0.94);
+  backdrop-filter: blur(7px);
 }
 
 .site-message-widget {
@@ -2450,6 +2570,46 @@ main {
 .main-nav a.active::after {
   animation: nav-shine 2.6s ease-in-out infinite;
   opacity: 1;
+}
+
+/* Keep the public Donate action discoverable from every page, not only while
+   the Donate route is active. */
+.site-shell:not(.is-admin-route) .main-nav a.nav-donate {
+  color: #173f37;
+  background: linear-gradient(135deg, #fff4b3, #f4c74e 58%, #e8aa19);
+  border: 1px solid rgba(255, 241, 176, 0.9);
+  box-shadow: 0 7px 18px rgba(1, 35, 30, 0.23), inset 0 1px rgba(255, 255, 255, 0.58);
+  transform: translateY(-1px);
+  animation: donate-nav-pulse 2.8s ease-in-out infinite;
+}
+
+.site-shell:not(.is-admin-route) .main-nav a.nav-donate::before {
+  opacity: 1;
+  background: rgba(5, 76, 67, 0.58);
+  transform: scaleX(0.82);
+}
+
+.site-shell:not(.is-admin-route) .main-nav a.nav-donate::after {
+  opacity: 1;
+  animation: nav-shine 2.8s ease-in-out infinite;
+}
+
+.site-shell:not(.is-admin-route) .main-nav a.nav-donate:hover,
+.site-shell:not(.is-admin-route) .main-nav a.nav-donate.active {
+  color: #073f3c;
+  background: linear-gradient(135deg, #fff9d2, #f9cf5d 58%, #eeb11c);
+}
+
+@keyframes donate-nav-pulse {
+  0%, 100% { box-shadow: 0 7px 18px rgba(1, 35, 30, 0.23), 0 0 0 0 rgba(244, 199, 78, 0.45); }
+  50% { box-shadow: 0 9px 22px rgba(1, 35, 30, 0.28), 0 0 0 5px rgba(244, 199, 78, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-shell:not(.is-admin-route) .main-nav a.nav-donate,
+  .site-shell:not(.is-admin-route) .main-nav a.nav-donate::after {
+    animation: none;
+  }
 }
 
 .main-nav a:not(.active):hover,
@@ -5558,6 +5718,443 @@ h3 {
   }
 }
 
+/* Community dashboard metric cards — the compact heritage treatment used on
+   the dashboard reference.  These rules are scoped so the shared metric
+   component keeps its existing appearance everywhere else. */
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric {
+  isolation: isolate;
+  min-height: 88px !important;
+  gap: 10px !important;
+  padding: 12px 14px 19px !important;
+  overflow: hidden;
+  border: 1px solid #e5ad20 !important;
+  border-radius: 13px !important;
+  background:
+    linear-gradient(90deg, rgba(255, 253, 243, .98) 0%, rgba(255, 250, 231, .9) 58%, rgba(255, 250, 232, .58) 100%),
+    url('/assets/profile-palace-header.png') right 52% / auto 92% no-repeat !important;
+  box-shadow: 0 7px 16px rgba(66, 55, 20, .13) !important;
+}
+
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric::after {
+  content: '' !important;
+  z-index: -1;
+  right: -10% !important;
+  top: auto !important;
+  bottom: -9px !important;
+  left: -10% !important;
+  width: auto !important;
+  height: 28px;
+  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+  background: linear-gradient(174deg, transparent 0 25%, #efb826 26% 34%, #00533c 35% 100%);
+  transform: none !important;
+}
+
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric:hover {
+  border-color: #c98f08 !important;
+  box-shadow: 0 11px 21px rgba(66, 55, 20, .19) !important;
+}
+
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric-icon,
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric:nth-child(n) .member-dashboard-metric-icon {
+  z-index: 1;
+  flex-basis: 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  color: #fffdf1 !important;
+  border: 2px solid #e6b523;
+  background: #00543e !important;
+  box-shadow: 0 2px 0 rgba(150, 98, 2, .5), 0 3px 9px rgba(3, 61, 44, .2);
+}
+
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric > span:last-child {
+  z-index: 1;
+  gap: 2px !important;
+}
+
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric strong {
+  color: #004b37 !important;
+  font-size: 1.62rem !important;
+  font-weight: 850 !important;
+  letter-spacing: -.045em;
+}
+
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric small {
+  color: #175345 !important;
+  font-size: .7rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -.015em;
+}
+
+@media (max-width: 520px) {
+  .kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric {
+    min-height: 82px !important;
+    padding: 10px 12px 17px !important;
+  }
+
+  .kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric-icon,
+  .kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric:nth-child(n) .member-dashboard-metric-icon {
+    flex-basis: 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+/* Dashboard canvas — scoped to the dashboard content so the existing admin
+   header and navigation remain unchanged. */
+.kb-overview-dashboard {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(12px, 2vw, 28px) clamp(12px, 2.4vw, 34px) 34px !important;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 253, 243, .56), rgba(255, 250, 228, .78)),
+    url('/assets/login-karnataka-heritage-background.png') center top / cover fixed !important;
+}
+
+.kb-overview-dashboard::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 231, .05) 0 70%, rgba(255, 250, 231, .42) 100%),
+    url('/assets/login-karnataka-heritage-background.png') center bottom / 100% auto no-repeat;
+}
+
+.kb-overview-dashboard .kb-overview-heading {
+  min-height: 142px !important;
+  margin: 0 0 -4px !important;
+  padding: 27px clamp(24px, 7vw, 120px) 44px !important;
+  border: 1px solid rgba(229, 174, 31, .68) !important;
+  border-radius: 18px 18px 0 0 !important;
+  background-image:
+    linear-gradient(90deg, rgba(0, 71, 48, .96) 0%, rgba(0, 80, 55, .88) 39%, rgba(0, 84, 58, .26) 70%, rgba(0, 84, 58, .08) 100%),
+    url('/assets/register-karnataka-heritage-background.png'),
+    url('/assets/login-karnataka-heritage-background.png') !important;
+  background-position: center, left 28% center, center 43% !important;
+  background-repeat: no-repeat !important;
+  background-size: cover, 370px auto, cover !important;
+  box-shadow: 0 11px 28px rgba(40, 68, 45, .18) !important;
+}
+
+.kb-overview-dashboard .kb-overview-heading > div {
+  max-width: min(52%, 610px);
+}
+
+.kb-overview-dashboard .kb-overview-heading h1 {
+  color: #fffdf1 !important;
+  font-size: clamp(1.45rem, 2.2vw, 2.2rem) !important;
+  font-weight: 850 !important;
+  letter-spacing: -.035em;
+}
+
+.kb-overview-dashboard .kb-overview-heading p {
+  color: rgba(255, 253, 241, .92) !important;
+  font-size: .82rem !important;
+}
+
+.kb-overview-dashboard .kb-overview-heading-art {
+  right: clamp(18px, 5vw, 84px) !important;
+  bottom: 14px !important;
+  width: min(40%, 440px) !important;
+  height: 110px !important;
+  background-image: url('/assets/profile-palace-header.png') !important;
+  opacity: .92 !important;
+}
+
+/* The view switcher intentionally sits on the bottom edge of the welcome
+   image, mirroring the supplied layout. */
+.kb-overview-dashboard .kb-dashboard-mode-switcher {
+  position: relative;
+  z-index: 2;
+  width: calc(100% - clamp(24px, 10vw, 190px));
+  max-width: 1040px;
+  margin: -21px auto 16px !important;
+  padding: 0 0 24px !important;
+}
+
+.kb-overview-dashboard .kb-dashboard-mode-switcher > div {
+  max-width: 590px !important;
+  min-height: 44px;
+  margin-inline: 0;
+  padding: 3px !important;
+  border-color: rgba(209, 155, 22, .5) !important;
+  background: rgba(255, 254, 242, .96) !important;
+  box-shadow: 0 8px 20px rgba(40, 69, 41, .2) !important;
+}
+
+.kb-overview-dashboard .kb-dashboard-mode-switcher button {
+  min-height: 38px !important;
+  padding-inline: 18px !important;
+  font-size: .76rem !important;
+}
+
+.kb-overview-dashboard .kb-dashboard-mode-switcher button.active {
+  background: linear-gradient(100deg, #00563e, #087a54) !important;
+}
+
+.kb-overview-dashboard .kb-dashboard-mode-switcher > aside {
+  min-height: 40px !important;
+  padding-inline: 14px !important;
+  border-color: rgba(209, 155, 22, .46) !important;
+  background: rgba(255, 254, 242, .96) !important;
+  box-shadow: 0 6px 17px rgba(40, 69, 41, .13);
+  font-size: .67rem !important;
+}
+
+.kb-overview-dashboard .kb-overview-metrics {
+  gap: 14px !important;
+  margin-bottom: 16px !important;
+}
+
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric {
+  min-height: 82px !important;
+  padding: 10px 16px 18px !important;
+  border-color: #e6b332 !important;
+  border-radius: 16px !important;
+  background:
+    linear-gradient(90deg, rgba(255, 253, 243, .98), rgba(255, 248, 222, .86)),
+    url('/assets/profile-palace-header.png') right 50% / auto 100% no-repeat !important;
+}
+
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric:nth-child(2) {
+  background:
+    linear-gradient(90deg, rgba(255, 253, 243, .98), rgba(255, 248, 222, .86)),
+    url('/assets/profile-palace-header.png') 105% 45% / auto 100% no-repeat !important;
+}
+
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric strong {
+  font-size: 1.55rem !important;
+}
+
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric small {
+  font-size: .68rem !important;
+}
+
+.kb-overview-dashboard .kb-admin-operations-grid {
+  grid-template-columns: minmax(0, 2.05fr) minmax(330px, 1fr) !important;
+  gap: 16px !important;
+  margin-bottom: 16px !important;
+}
+
+.kb-overview-dashboard .kb-overview-panel {
+  border-color: rgba(215, 171, 58, .52) !important;
+  border-radius: 16px !important;
+  background: rgba(255, 253, 244, .9) !important;
+  box-shadow: 0 8px 21px rgba(74, 79, 43, .13) !important;
+}
+
+.kb-overview-dashboard .kb-recent-registrations {
+  border-color: #e2ae2a !important;
+  background: rgba(255, 253, 244, .95) !important;
+}
+
+.kb-overview-dashboard .kb-recent-registrations .kb-admin-panel-title {
+  min-height: 46px;
+  padding: 10px 16px !important;
+  background: linear-gradient(100deg, #004832, #006346 74%, #08744e) !important;
+}
+
+.kb-overview-dashboard .kb-recent-registrations .kb-admin-panel-title h2::before,
+.kb-overview-dashboard .kb-management-notifications .kb-admin-panel-title h2::before,
+.kb-overview-dashboard .kb-management-actions .kb-admin-panel-title h2::before {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  margin-right: 8px;
+  color: #f4c43d;
+  font-size: 1rem;
+  content: '✦';
+}
+
+.kb-overview-dashboard .kb-recent-registrations .kb-admin-panel-title h2,
+.kb-overview-dashboard .kb-approval-heading h2,
+.kb-overview-dashboard .kb-management-lower-grid h2 {
+  font-size: .9rem !important;
+  font-weight: 850 !important;
+}
+
+.kb-overview-dashboard .kb-registration-tabs { display: none !important; }
+
+.kb-overview-dashboard .kb-registration-table-wrap {
+  border: 0 !important;
+  border-radius: 0 0 15px 15px !important;
+}
+
+.kb-overview-dashboard .kb-registration-table {
+  min-width: 0 !important;
+  font-size: .68rem !important;
+}
+
+.kb-overview-dashboard .kb-registration-table th {
+  padding: 8px 10px !important;
+  color: #1c5947 !important;
+  background: rgba(231, 242, 216, .75) !important;
+  font-size: .62rem !important;
+}
+
+.kb-overview-dashboard .kb-registration-table td {
+  height: 39px !important;
+  padding: 5px 10px !important;
+  border-top-color: rgba(141, 115, 44, .17) !important;
+  color: #26433d !important;
+  font-size: .67rem !important;
+  font-weight: 650 !important;
+  background: rgba(255, 253, 244, .78) !important;
+}
+
+.kb-overview-dashboard .kb-registration-table tbody tr:nth-child(odd) td {
+  background: rgba(255, 243, 206, .72) !important;
+}
+
+.kb-overview-dashboard .kb-registration-table td:first-child strong {
+  color: #174c3d !important;
+  font-size: .68rem !important;
+}
+
+.kb-overview-dashboard .kb-registration-table td:last-child a {
+  min-width: 53px;
+  padding: 4px 9px !important;
+  border-color: #168064 !important;
+  border-radius: 6px !important;
+  color: #075842 !important;
+  background: #fffdf4 !important;
+}
+
+.kb-overview-dashboard .kb-approval-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 12px !important;
+  border-color: #e2af2d !important;
+  background: linear-gradient(180deg, #00583f 0 51px, rgba(255, 249, 227, .97) 51px) !important;
+}
+
+.kb-overview-dashboard .kb-approval-heading {
+  position: relative;
+  z-index: 1;
+  margin: -2px 0 17px !important;
+}
+
+.kb-overview-dashboard .kb-approval-heading > span {
+  color: #f2ba24 !important;
+  background: rgba(255, 244, 204, .12) !important;
+}
+
+.kb-overview-dashboard .kb-approval-heading h2,
+.kb-overview-dashboard .kb-approval-heading small {
+  color: #fffdf1 !important;
+}
+
+.kb-overview-dashboard .kb-approval-heading strong {
+  color: #f4bb23 !important;
+}
+
+.kb-overview-dashboard .kb-approval-list {
+  border-color: rgba(227, 185, 82, .45) !important;
+  border-radius: 12px !important;
+  background: rgba(255, 254, 245, .92) !important;
+}
+
+.kb-overview-dashboard .kb-approval-list a {
+  min-height: 48px !important;
+  color: #243f39 !important;
+  font-size: .72rem !important;
+}
+
+.kb-overview-dashboard .kb-review-all {
+  min-height: 34px !important;
+  margin-top: 8px !important;
+  border-radius: 8px !important;
+  background: linear-gradient(100deg, #005136, #00734c) !important;
+}
+
+.kb-overview-dashboard .kb-management-lower-grid {
+  grid-template-columns: minmax(0, 1.42fr) minmax(330px, 1fr) !important;
+  gap: 16px !important;
+}
+
+.kb-overview-dashboard .kb-management-lower-grid .kb-overview-panel {
+  padding: 11px 14px !important;
+  background: rgba(255, 253, 244, .9) !important;
+}
+
+.kb-overview-dashboard .kb-management-lower-grid .kb-admin-panel-title {
+  margin-bottom: 4px !important;
+}
+
+.kb-overview-dashboard .kb-management-lower-grid h2 {
+  color: #14513f !important;
+}
+
+.kb-overview-dashboard .kb-management-notification-list > div {
+  min-height: 42px !important;
+  border-top-color: rgba(151, 122, 47, .16) !important;
+}
+
+.kb-overview-dashboard .kb-management-actions > div:last-child {
+  gap: 10px !important;
+}
+
+.kb-overview-dashboard .kb-management-actions > div:last-child > a {
+  min-height: 65px !important;
+  padding: 9px 11px !important;
+  border-color: rgba(210, 167, 61, .47) !important;
+  border-radius: 11px !important;
+  background: linear-gradient(135deg, rgba(242, 250, 228, .95), rgba(255, 245, 216, .9)) !important;
+}
+
+.kb-overview-dashboard .kb-management-actions > div:last-child > a > svg:first-child {
+  color: #0a6c4a !important;
+  background: #e2f3d5 !important;
+}
+
+@media (max-width: 1050px) {
+  .kb-overview-dashboard .kb-admin-operations-grid,
+  .kb-overview-dashboard .kb-management-lower-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .kb-overview-dashboard .kb-dashboard-mode-switcher {
+    width: calc(100% - 34px);
+  }
+}
+
+@media (max-width: 760px) {
+  .kb-overview-dashboard {
+    padding: 10px !important;
+    background-attachment: scroll !important;
+  }
+
+  .kb-overview-dashboard .kb-overview-heading {
+    min-height: 125px !important;
+    padding: 22px 18px 38px 94px !important;
+    background-size: cover, 240px auto, cover !important;
+    background-position: center, left center, center !important;
+  }
+
+  .kb-overview-dashboard .kb-overview-heading > div { max-width: 100%; }
+  .kb-overview-dashboard .kb-overview-heading-art { display: none; }
+  .kb-overview-dashboard .kb-dashboard-mode-switcher { width: calc(100% - 12px); margin-bottom: 12px !important; }
+  .kb-overview-dashboard .kb-dashboard-mode-switcher > aside { display: none; }
+  .kb-overview-dashboard .kb-overview-metrics { gap: 9px !important; }
+  .kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric { min-height: 78px !important; }
+  .kb-overview-dashboard .kb-registration-table { min-width: 630px !important; }
+}
+
+@media (max-width: 480px) {
+  .kb-overview-dashboard .kb-overview-heading {
+    min-height: 116px !important;
+    padding-left: 72px !important;
+    background-size: cover, 200px auto, cover !important;
+  }
+
+  .kb-overview-dashboard .kb-overview-heading h1 { font-size: 1.28rem !important; }
+  .kb-overview-dashboard .kb-overview-heading p { font-size: .68rem !important; }
+  .kb-overview-dashboard .kb-dashboard-mode-switcher button { padding-inline: 9px !important; font-size: .68rem !important; }
+  .kb-overview-dashboard .kb-management-actions > div:last-child { grid-template-columns: 1fr !important; }
+}
+
 /* Keep the Class Overview table aligned with the heritage table reference.
    These rules intentionally follow the legacy teacher-table defaults above. */
 .teacher-class-dashboard-card:has(.teacher-class-overview-table) .teacher-class-overview-table th {
@@ -7567,7 +8164,7 @@ h3 {
 
 .class-detail-themed .class-registration-process ol {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   padding: 0;
   margin: 16px 0 0;
@@ -7876,6 +8473,1222 @@ h3 {
     flex: 0 0 auto;
     min-width: max-content;
     scroll-snap-align: start;
+  }
+}
+
+/* Final dashboard composition — kept last so shared legacy dashboard rules
+   cannot dilute the approved heritage layout. */
+.kb-overview-dashboard {
+  position: relative !important;
+  isolation: isolate !important;
+  min-height: calc(100dvh - 80px) !important;
+  padding: clamp(12px, 2vw, 28px) clamp(12px, 2.4vw, 34px) 34px !important;
+  overflow: hidden !important;
+  color: #16483b !important;
+  background: linear-gradient(180deg, rgba(255,253,243,.55), rgba(255,250,228,.8)), url('/assets/login-karnataka-heritage-background.png') center / cover fixed !important;
+}
+
+.kb-overview-dashboard::before {
+  content: '' !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  background: url('/assets/login-karnataka-heritage-background.png') center bottom / 100% auto no-repeat !important;
+  opacity: .48 !important;
+}
+
+.kb-overview-dashboard .kb-overview-heading {
+  display: flex !important;
+  min-height: 142px !important;
+  margin: 0 0 -4px !important;
+  padding: 27px clamp(28px, 8vw, 124px) 44px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(229,174,31,.68) !important;
+  border-radius: 18px 18px 0 0 !important;
+  background-image: linear-gradient(90deg, rgba(0,68,47,.96) 0%, rgba(0,79,53,.88) 39%, rgba(0,85,58,.24) 70%, rgba(0,85,58,.06) 100%), url('/assets/register-karnataka-heritage-background.png'), url('/assets/login-karnataka-heritage-background.png') !important;
+  background-position: center, left 28% center, center 44% !important;
+  background-repeat: no-repeat !important;
+  background-size: cover, 370px auto, cover !important;
+  box-shadow: 0 11px 28px rgba(40,68,45,.18) !important;
+}
+
+.kb-overview-dashboard .kb-overview-heading > div { z-index: 3 !important; max-width: min(52%, 610px) !important; }
+.kb-overview-dashboard .kb-overview-heading h1 { color: #fffdf1 !important; font-size: clamp(1.45rem,2.2vw,2.2rem) !important; font-weight: 850 !important; letter-spacing: -.035em !important; }
+.kb-overview-dashboard .kb-overview-heading p { color: rgba(255,253,241,.92) !important; font-size: .82rem !important; }
+.kb-overview-dashboard .kb-overview-heading-art { right: clamp(18px,5vw,84px) !important; bottom: 14px !important; width: min(40%,440px) !important; height: 110px !important; background-image: url('/assets/profile-palace-header.png') !important; opacity: .92 !important; }
+
+.kb-overview-dashboard .kb-dashboard-mode-switcher { position: relative !important; z-index: 4 !important; width: calc(100% - clamp(24px,10vw,190px)) !important; max-width: 1040px !important; grid-template-columns: minmax(0,1fr) auto !important; grid-template-rows: auto !important; margin: -21px auto 16px !important; padding: 0 !important; }
+.kb-overview-dashboard .kb-dashboard-mode-switcher > div { max-width: 590px !important; min-height: 44px !important; padding: 3px !important; border-color: rgba(209,155,22,.5) !important; border-radius: 999px !important; background: rgba(255,254,242,.96) !important; box-shadow: 0 8px 20px rgba(40,69,41,.2) !important; }
+.kb-overview-dashboard .kb-dashboard-mode-switcher button { min-height: 38px !important; padding-inline: 18px !important; font-size: .76rem !important; }
+.kb-overview-dashboard .kb-dashboard-mode-switcher button.active { background: linear-gradient(100deg,#00563e,#087a54) !important; }
+.kb-overview-dashboard .kb-dashboard-mode-switcher > p { display: none !important; }
+.kb-overview-dashboard .kb-dashboard-mode-switcher > aside { grid-column: 2 !important; grid-row: 1 !important; min-height: 40px !important; padding-inline: 14px !important; border: 1px solid rgba(209,155,22,.46) !important; border-radius: 999px !important; background: rgba(255,254,242,.96) !important; box-shadow: 0 6px 17px rgba(40,69,41,.13) !important; font-size: .67rem !important; }
+
+.kb-overview-dashboard .kb-overview-metrics { grid-template-columns: repeat(4,minmax(0,1fr)) !important; gap: 14px !important; margin-bottom: 16px !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric { min-height: 82px !important; grid-template-columns: 48px minmax(0,1fr) !important; gap: 10px !important; padding: 10px 16px 18px !important; overflow: hidden !important; border: 1px solid #e6b332 !important; border-radius: 16px !important; background: linear-gradient(90deg,rgba(255,253,243,.98),rgba(255,248,222,.86)), url('/assets/profile-palace-header.png') right 50% / auto 100% no-repeat !important; box-shadow: 0 7px 16px rgba(66,55,20,.13) !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric::after { content: '' !important; z-index: -1 !important; right: -10% !important; top: auto !important; bottom: -9px !important; left: -10% !important; width: auto !important; height: 28px !important; border-radius: 50% 50% 0 0 / 70% 70% 0 0 !important; background: linear-gradient(174deg,transparent 0 25%,#efb826 26% 34%,#00533c 35% 100%) !important; transform: none !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric-icon, .kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric:nth-child(n) .member-dashboard-metric-icon { width: 48px !important; height: 48px !important; flex-basis: 48px !important; color: #fffdf1 !important; border: 2px solid #e6b523 !important; background: #00543e !important; box-shadow: 0 2px 0 rgba(150,98,2,.5),0 3px 9px rgba(3,61,44,.2) !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric strong { color: #004b37 !important; font-size: 1.55rem !important; font-weight: 850 !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric small { color: #175345 !important; font-size: .68rem !important; font-weight: 800 !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric > svg { display: none !important; }
+
+.kb-overview-dashboard .kb-admin-operations-grid { grid-template-columns: minmax(0,2.05fr) minmax(330px,1fr) !important; gap: 16px !important; margin-bottom: 16px !important; }
+.kb-overview-dashboard .kb-management-lower-grid { grid-template-columns: minmax(0,1.42fr) minmax(330px,1fr) !important; gap: 16px !important; }
+.kb-overview-dashboard .kb-overview-panel { border-color: rgba(215,171,58,.52) !important; border-radius: 16px !important; background: rgba(255,253,244,.9) !important; box-shadow: 0 8px 21px rgba(74,79,43,.13) !important; }
+.kb-overview-dashboard .kb-recent-registrations { padding: 0 !important; overflow: hidden !important; border-color: #e2ae2a !important; background: rgba(255,253,244,.95) !important; }
+.kb-overview-dashboard .kb-recent-registrations .kb-admin-panel-title { min-height: 46px !important; margin: 0 !important; padding: 10px 16px !important; background: linear-gradient(100deg,#004832,#006346 74%,#08744e) !important; }
+.kb-overview-dashboard .kb-recent-registrations .kb-admin-panel-title h2, .kb-overview-dashboard .kb-recent-registrations .kb-admin-panel-title a { color: #fffdf5 !important; }
+.kb-overview-dashboard .kb-registration-tabs { display: none !important; }
+.kb-overview-dashboard .kb-registration-table-wrap { border: 0 !important; border-radius: 0 0 15px 15px !important; }
+.kb-overview-dashboard .kb-registration-table { min-width: 0 !important; font-size: .68rem !important; }
+.kb-overview-dashboard .kb-registration-table th { padding: 8px 10px !important; color: #1c5947 !important; background: rgba(231,242,216,.75) !important; font-size: .62rem !important; }
+.kb-overview-dashboard .kb-registration-table td { height: 39px !important; padding: 5px 10px !important; border-top-color: rgba(141,115,44,.17) !important; color: #26433d !important; font-size: .67rem !important; font-weight: 650 !important; background: rgba(255,253,244,.78) !important; }
+.kb-overview-dashboard .kb-registration-table tbody tr:nth-child(odd) td { background: rgba(255,243,206,.72) !important; }
+.kb-overview-dashboard .kb-registration-table td:first-child strong { color: #174c3d !important; font-size: .68rem !important; }
+.kb-overview-dashboard .kb-registration-table td:last-child a { min-width: 53px !important; padding: 4px 9px !important; border-color: #168064 !important; border-radius: 6px !important; color: #075842 !important; background: #fffdf4 !important; }
+
+.kb-overview-dashboard .kb-approval-panel { display: flex !important; flex-direction: column !important; padding: 12px !important; border-color: #e2af2d !important; background: linear-gradient(180deg,#00583f 0 51px,rgba(255,249,227,.97) 51px) !important; }
+.kb-overview-dashboard .kb-approval-heading { margin: -2px 0 17px !important; }
+.kb-overview-dashboard .kb-approval-heading > span { color: #f2ba24 !important; background: rgba(255,244,204,.12) !important; }
+.kb-overview-dashboard .kb-approval-heading h2, .kb-overview-dashboard .kb-approval-heading small { color: #fffdf1 !important; }
+.kb-overview-dashboard .kb-approval-heading strong { color: #f4bb23 !important; }
+.kb-overview-dashboard .kb-approval-list { border-color: rgba(227,185,82,.45) !important; border-radius: 12px !important; background: rgba(255,254,245,.92) !important; }
+.kb-overview-dashboard .kb-approval-list a { min-height: 48px !important; color: #243f39 !important; font-size: .72rem !important; }
+.kb-overview-dashboard .kb-review-all { min-height: 34px !important; margin-top: 8px !important; border-radius: 8px !important; background: linear-gradient(100deg,#005136,#00734c) !important; }
+
+.kb-overview-dashboard .kb-management-lower-grid .kb-overview-panel { padding: 11px 14px !important; background: rgba(255,253,244,.9) !important; }
+.kb-overview-dashboard .kb-management-lower-grid .kb-admin-panel-title { margin-bottom: 4px !important; }
+.kb-overview-dashboard .kb-management-notification-list > div { min-height: 42px !important; border-top-color: rgba(151,122,47,.16) !important; }
+.kb-overview-dashboard .kb-management-actions > div:last-child { gap: 10px !important; }
+.kb-overview-dashboard .kb-management-actions > div:last-child > a { min-height: 65px !important; padding: 9px 11px !important; border-color: rgba(210,167,61,.47) !important; border-radius: 11px !important; background: linear-gradient(135deg,rgba(242,250,228,.95),rgba(255,245,216,.9)) !important; }
+.kb-overview-dashboard .kb-personal-dashboard-grid {
+  gap: 16px !important;
+  margin-bottom: 24px !important;
+}
+.kb-overview-dashboard .kb-personal-dashboard-grid > .kb-overview-panel { border-color: rgba(215,171,58,.52) !important; border-radius: 16px !important; background: rgba(255,253,244,.9) !important; box-shadow: 0 8px 21px rgba(74,79,43,.13) !important; }
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-admin-panel-title { min-height: 42px !important; padding-bottom: 8px !important; border-bottom: 1px solid rgba(151,122,47,.16) !important; }
+.kb-overview-dashboard .kb-personal-registration-list {
+  margin-bottom: 14px !important;
+}
+
+.kb-overview-dashboard .kb-my-class-list {
+  flex: 0 0 auto !important;
+  padding-bottom: 14px !important;
+}
+.kb-overview-dashboard .kb-my-classes-panel {
+  grid-column: 1 !important;
+  height: 100% !important;
+}
+
+.kb-overview-dashboard .kb-event-calendar-panel {
+  grid-column: 2 !important;
+  height: 100% !important;
+}
+
+@media (max-width: 1000px) {
+  .kb-overview-dashboard .kb-my-classes-panel,
+  .kb-overview-dashboard .kb-event-calendar-panel {
+    grid-column: auto !important;
+    height: auto !important;
+  }
+}
+
+@media (max-width: 1050px) { .kb-overview-dashboard .kb-admin-operations-grid, .kb-overview-dashboard .kb-management-lower-grid { grid-template-columns: 1fr !important; } .kb-overview-dashboard .kb-dashboard-mode-switcher { width: calc(100% - 34px) !important; } }
+@media (max-width: 760px) { .kb-overview-dashboard { padding: 10px !important; background-attachment: scroll !important; } .kb-overview-dashboard .kb-overview-heading { min-height: 125px !important; padding: 22px 18px 38px 94px !important; background-size: cover,240px auto,cover !important; background-position: center,left center,center !important; } .kb-overview-dashboard .kb-overview-heading > div { max-width: 100% !important; } .kb-overview-dashboard .kb-overview-heading-art, .kb-overview-dashboard .kb-dashboard-mode-switcher > aside { display: none !important; } .kb-overview-dashboard .kb-dashboard-mode-switcher { width: calc(100% - 12px) !important; margin-bottom: 12px !important; } .kb-overview-dashboard .kb-overview-metrics { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 9px !important; } .kb-overview-dashboard .kb-registration-table { min-width: 630px !important; } }
+@media (max-width: 480px) { .kb-overview-dashboard .kb-overview-heading { min-height: 116px !important; padding-left: 72px !important; background-size: cover,200px auto,cover !important; } .kb-overview-dashboard .kb-overview-heading h1 { font-size: 1.28rem !important; } .kb-overview-dashboard .kb-overview-heading p { font-size: .68rem !important; } .kb-overview-dashboard .kb-dashboard-mode-switcher button { padding-inline: 9px !important; font-size: .68rem !important; } .kb-overview-dashboard .kb-management-actions > div:last-child { grid-template-columns: 1fr !important; } }
+
+/* Final profile picker rules: no palace artwork and no clipping. */
+.member-profile-shell,
+.member-profile-content,
+.member-profile-form,
+.member-profile-page .profile-collapse,
+.member-profile-page .profile-collapse-body {
+  overflow: visible !important;
+}
+
+.member-profile-page .member-profile-form:has(.kb-date-picker:has(.kb-month-popover)),
+.member-profile-page .kb-date-picker:has(.kb-date-popover) {
+  position: relative !important;
+  z-index: 2147483000 !important;
+}
+
+.member-profile-page .kb-date-popover {
+  z-index: 2147483647 !important;
+}
+
+.member-profile-page .kb-date-picker .kb-month-popover {
+  top: auto !important;
+  right: auto !important;
+  bottom: calc(100% + 10px) !important;
+  left: 0 !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before {
+  display: block !important;
+  z-index: 0 !important;
+  height: 63px !important;
+  background: radial-gradient(ellipse at 5% 6%, #e60018 0 14%, transparent 15%), linear-gradient(168deg, #e60018 0 8%, #f9bf20 9% 17%, #fff9e7 18% 100%) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after {
+  display: block !important;
+  z-index: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  height: 18px !important;
+  background: linear-gradient(171deg, transparent 0 21%, #f9bf20 22% 40%, #e60018 41% 58%, #f9bf20 59% 76%, #006146 77% 100%) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head {
+  background: transparent !important;
+}
+
+/* Keep the calendar days faithful to the warm cream reference: only the
+   actively selected day is green. This is deliberately last so shared button
+   styles elsewhere cannot recolour every day in the month. */
+#root .kb-date-picker .kb-date-grid button.is-current-month:not(.is-selected) {
+  color: #07533d !important;
+  background: #fffaf0 !important;
+  border-color: #eee3c8 !important;
+  box-shadow: 0 2px 5px rgba(72, 64, 26, .06) !important;
+}
+
+#root .kb-date-picker .kb-date-grid button.is-muted:not(.is-selected) {
+  color: #a4aca7 !important;
+  background: #f4efe4 !important;
+  border-color: #eee3c8 !important;
+}
+
+#root .kb-date-picker .kb-date-grid button.is-current-month.is-selected {
+  color: #fffdf3 !important;
+  background: linear-gradient(135deg, #006a4a, #00523b) !important;
+  border-color: #e3ae19 !important;
+}
+
+/* Contain the calendar artwork inside its rounded panel. The earlier artwork
+   layer used a negative stack level, which allowed the saffron/red ribbon to
+   leak above the panel in some browsers. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) {
+  position: absolute !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before,
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after {
+  z-index: 0 !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* The picker keeps the palace treatment, without a separate ribbon layer
+   behind or outside the calendar. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before {
+  background:
+    url('/assets/profile-palace-header.png') right center / auto 88% no-repeat,
+    linear-gradient(105deg, #00634b, #004b40) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after {
+  display: none !important;
+}
+
+/* Compact Karnataka calendar — matches the small cream reference treatment. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) {
+  width: min(310px, calc(100vw - 24px)) !important;
+  padding: 0 10px 12px !important;
+  border: 2px solid #fffdf6 !important;
+  border-radius: 18px !important;
+  color: #07533d !important;
+  background: linear-gradient(135deg, #fffdf5, #fff3d0) !important;
+  box-shadow: 0 12px 28px rgba(38, 54, 35, .22) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before {
+  height: 62px !important;
+  background:
+    url('/assets/profile-palace-header.png') right 5px bottom 2px / auto 50px no-repeat,
+    linear-gradient(168deg, transparent 0 16%, #e60018 17% 24%, #f7b91b 25% 34%, #fff8df 35% 100%) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after {
+  display: block !important;
+  z-index: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  height: 18px !important;
+  border-radius: 0 !important;
+  background: linear-gradient(171deg, transparent 0 24%, #f7b91b 25% 42%, #e60018 43% 59%, #f7b91b 60% 76%, #006146 77% 100%) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head {
+  min-height: 62px !important;
+  margin: 0 -10px 5px !important;
+  padding: 17px 38px 5px !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head strong {
+  color: #07533d !important;
+  font-size: .9rem !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head button {
+  width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  color: #fffdf4 !important;
+  background: #006146 !important;
+  box-shadow: none !important;
+}
+
+#root .kb-date-picker .kb-date-weekdays {
+  gap: 4px !important;
+  margin-bottom: 4px !important;
+}
+
+#root .kb-date-picker .kb-date-weekdays span {
+  color: #07533d !important;
+  font-size: .65rem !important;
+  font-weight: 900 !important;
+}
+
+#root .kb-date-picker .kb-date-grid { gap: 4px !important; }
+
+#root .kb-date-picker .kb-date-grid button,
+#root .kb-date-picker .kb-date-grid button.is-current-month:not(.is-selected),
+#root .kb-date-picker .kb-date-grid button.is-muted:not(.is-selected) {
+  min-height: 30px !important;
+  border: 1px solid #eee3c8 !important;
+  border-radius: 9px !important;
+  color: #07533d !important;
+  background: #fffaf0 !important;
+  box-shadow: 0 1px 3px rgba(72, 64, 26, .07) !important;
+  font-size: .78rem !important;
+  font-weight: 850 !important;
+}
+
+#root .kb-date-picker .kb-date-grid button.is-muted:not(.is-selected) {
+  color: #aab1aa !important;
+  background: #f4efe4 !important;
+}
+
+#root .kb-date-picker .kb-date-grid button.is-current-month.is-selected {
+  color: #fffdf3 !important;
+  border: 2px solid #e3ae19 !important;
+  background: #006146 !important;
+}
+
+/* Keep the calendar artwork in the header itself—no separate ribbon layer
+   can appear above the rounded picker. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before,
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after {
+  display: none !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head {
+  background:
+    url('/assets/profile-palace-header.png') right 8px bottom / auto 50px no-repeat,
+    linear-gradient(105deg, #00634b, #004b40) !important;
+}
+
+/* Reference calendar header: cream, saffron and red—not a solid green bar. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before {
+  display: block !important;
+  height: 62px !important;
+  background:
+    url('/assets/profile-palace-header.png') right 5px bottom 1px / auto 50px no-repeat,
+    radial-gradient(ellipse at 6% 5%, #e60018 0 15%, transparent 16%),
+    linear-gradient(168deg, #e60018 0 8%, #f7b91b 9% 17%, #fff8df 18% 100%) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after {
+  display: block !important;
+  z-index: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  height: 18px !important;
+  border-radius: 0 !important;
+  background: linear-gradient(171deg, transparent 0 23%, #f7b91b 24% 41%, #e60018 42% 58%, #f7b91b 59% 75%, #006146 76% 100%) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head {
+  background: transparent !important;
+}
+
+/* Profile month picker must escape the form card instead of being clipped. */
+.member-profile-shell,
+.member-profile-content,
+.member-profile-form {
+  overflow: visible !important;
+}
+
+.member-profile-page .kb-date-picker {
+  position: relative;
+  z-index: 20;
+}
+
+.member-profile-page .kb-date-picker:has(.kb-date-popover) {
+  z-index: 5000;
+}
+
+.member-profile-page .kb-date-popover {
+  z-index: 5001 !important;
+}
+
+/* Shared cream, saffron and red picker surface—intentionally no palace art. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before {
+  background:
+    radial-gradient(ellipse at 5% 6%, #e60018 0 14%, transparent 15%),
+    linear-gradient(168deg, #e60018 0 8%, #f9bf20 9% 17%, #fff9e7 18% 100%) !important;
+}
+
+#root .kb-date-picker .kb-month-popover {
+  width: min(310px, calc(100vw - 24px)) !important;
+  border: 2px solid #fffdf6 !important;
+  border-radius: 18px !important;
+  padding: 10px !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+  color: #07533d !important;
+  background: linear-gradient(135deg, #fffdf5, #fff3d0) !important;
+  box-shadow: 0 12px 28px rgba(38, 54, 35, .22) !important;
+}
+
+#root .kb-date-picker .kb-month-popover::before,
+#root .kb-date-picker .kb-month-popover::after {
+  content: '' !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+
+#root .kb-date-picker .kb-month-popover::before {
+  top: 0 !important;
+  right: 0 !important;
+  left: 0 !important;
+  height: 46px !important;
+  background: linear-gradient(168deg, #e60018 0 10%, #f9bf20 11% 22%, #fff9e7 23% 100%) !important;
+}
+
+#root .kb-date-picker .kb-month-popover::after {
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  height: 16px !important;
+  background: linear-gradient(171deg, transparent 0 23%, #f9bf20 24% 41%, #e60018 42% 58%, #f9bf20 59% 76%, #006146 77% 100%) !important;
+}
+
+#root .kb-date-picker .kb-month-popover > * {
+  position: relative;
+  z-index: 1;
+}
+
+#root .kb-date-picker .kb-month-popover .kb-date-popover-head {
+  min-height: 42px !important;
+  margin: -10px -10px 8px !important;
+  padding: 9px 13px 4px !important;
+  background: transparent !important;
+}
+
+#root .kb-date-picker .kb-month-popover .kb-date-popover-head button {
+  color: #fffdf4 !important;
+  background: #006146 !important;
+}
+
+/* The profile's month picker opens upward and above the save bar/panels. */
+.member-profile-page .profile-collapse,
+.member-profile-page .profile-collapse-body {
+  overflow: visible !important;
+}
+
+.member-profile-page .member-profile-form:has(.kb-date-picker:has(.kb-month-popover)) {
+  position: relative;
+  z-index: 6000;
+}
+
+.member-profile-page .kb-date-picker .kb-month-popover {
+  top: auto !important;
+  right: auto !important;
+  bottom: calc(100% + 10px) !important;
+  left: 0 !important;
+  z-index: 2147483647 !important;
+}
+
+/* No teal image header: the picker body and month heading stay clean cream. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before,
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after {
+  display: none !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head {
+  background: linear-gradient(135deg, #fffdf6, #fff3d7) !important;
+}
+
+/* Compact cream Karnataka background and rounded shape from the reference. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before {
+  display: block !important;
+  z-index: 0 !important;
+  height: 63px !important;
+  background:
+    url('/assets/profile-palace-header.png') right 7px bottom 2px / auto 50px no-repeat,
+    radial-gradient(ellipse at 5% 6%, #e60018 0 14%, transparent 15%),
+    linear-gradient(168deg, #e60018 0 8%, #f9bf20 9% 17%, #fff9e7 18% 100%) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after {
+  display: block !important;
+  z-index: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  height: 18px !important;
+  border-radius: 0 !important;
+  background: linear-gradient(171deg, transparent 0 21%, #f9bf20 22% 40%, #e60018 41% 58%, #f9bf20 59% 76%, #006146 77% 100%) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head {
+  background: transparent !important;
+}
+
+/* Final date picker layer: this wins over generic form control rules. */
+#root .kb-date-picker .kb-date-trigger { grid-template-columns: 28px minmax(0,1fr) 24px !important; min-height: 56px !important; border: 2px solid rgba(226,174,42,.72) !important; border-radius: 16px !important; padding: 0 17px !important; color: #69716f !important; background: linear-gradient(115deg,#fffefa,#fff4e5) !important; font-size: 1rem !important; }
+#root .kb-date-picker .kb-date-trigger svg { color: #075b42 !important; }
+#root .kb-date-picker .kb-date-trigger-chevron { justify-self: end; }
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) { isolation: isolate; width: min(560px,calc(100vw - 32px)) !important; border: 2px solid rgba(255,255,255,.86) !important; border-radius: 28px !important; padding: 0 30px 30px !important; overflow: hidden; color: #07533d; background: radial-gradient(circle at 0 100%,rgba(237,187,31,.35),transparent 27%),radial-gradient(circle at 100% 10%,rgba(229,174,42,.24),transparent 30%),linear-gradient(135deg,#fffdf4,#fff6db) !important; box-shadow: 0 25px 55px rgba(29,57,41,.26) !important; }
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before { content:''; position:absolute; z-index:-1; top:0; right:0; left:0; height:132px; background:url('/assets/profile-palace-header.png') right 42% / auto 102% no-repeat,linear-gradient(168deg,rgba(230,169,23,.96) 0 16%,rgba(255,253,244,.15) 17% 75%,rgba(232,177,27,.78) 76% 84%,rgba(0,84,59,.94) 85% 100%); opacity:.92; }
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after { content:''; position:absolute; z-index:-1; right:-10%; bottom:-28px; left:-10%; height:82px; border-radius:50% 50% 0 0 / 42% 42% 0 0; background:linear-gradient(172deg,transparent 0 24%,#e8b127 25% 33%,#d81417 34% 44%,#f2b91c 45% 55%,#00543c 56% 100%); }
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head { min-height:150px; margin:0 -30px 18px !important; padding:32px 30px 18px; }
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head strong { color:#07533d !important; font-size:clamp(1.35rem,3vw,2rem) !important; font-weight:900 !important; }
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head button { width:48px !important; height:48px !important; min-height:48px !important; border:0 !important; border-radius:50% !important; color:#fffdf4 !important; background:#006044 !important; }
+#root .kb-date-picker .kb-date-weekdays { gap:10px !important; margin-bottom:13px !important; }
+#root .kb-date-picker .kb-date-weekdays span { color:#07533d !important; font-size:.9rem !important; font-weight:900 !important; }
+#root .kb-date-picker .kb-date-grid { gap:10px !important; }
+#root .kb-date-picker .kb-date-grid button { min-height:58px; border:2px solid rgba(221,203,154,.42) !important; border-radius:17px !important; color:#07533d !important; background:rgba(255,255,255,.52) !important; font-size:1.1rem !important; font-weight:900 !important; }
+#root .kb-date-picker .kb-date-grid button.is-muted { color:#98a7a0 !important; background:rgba(232,225,203,.66) !important; }
+#root .kb-date-picker .kb-date-grid button.is-selected { color:#fffdf3 !important; border-color:#e3ae19 !important; background:linear-gradient(135deg,#006a4a,#00523b) !important; box-shadow:0 7px 15px rgba(3,70,48,.25) !important; }
+
+/* Do not clip the calendar below the child-form row. */
+#root .member-profile-shell,
+#root .member-profile-content,
+#root .member-profile-form,
+#root .child-inline-form { overflow: visible !important; }
+#root .child-inline-form { position: relative; z-index: 40; }
+#root .child-inline-form .kb-date-picker { position: relative; z-index: 90; }
+#root .child-inline-form .kb-date-picker:has(.kb-date-popover) { z-index: 200; }
+#root .kb-date-picker .kb-date-popover { z-index: 1000 !important; }
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head strong { text-shadow: 0 1px 0 rgba(255,255,255,.82); }
+
+/* Compact cream calendar body — only the chosen date is green. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) {
+  width: min(480px, calc(100vw - 28px)) !important;
+  padding: 0 20px 18px !important;
+}
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head {
+  min-height: 104px !important;
+  margin: 0 -20px 12px !important;
+  padding: 22px 20px 12px !important;
+}
+#root .kb-date-picker .kb-date-weekdays { gap: 7px !important; margin-bottom: 8px !important; }
+#root .kb-date-picker .kb-date-grid { gap: 7px !important; }
+#root .kb-date-picker .kb-date-grid button,
+#root .kb-date-picker .kb-date-grid button.is-muted {
+  min-height: 43px !important;
+  border-color: #eee3c8 !important;
+  color: #07533d !important;
+  background: #fffaf0 !important;
+  box-shadow: 0 2px 5px rgba(72,64,26,.06) !important;
+}
+#root .kb-date-picker .kb-date-grid button.is-muted { color: #a4aca7 !important; background: #f4efe4 !important; }
+#root .kb-date-picker .kb-date-grid button.is-selected {
+  color: #fffdf3 !important;
+  border-color: #e3ae19 !important;
+  background: linear-gradient(135deg,#006a4a,#00523b) !important;
+}
+#root .kb-date-picker .kb-date-actions { display: none !important; }
+/* Child date picker opens upward to keep the table unobstructed. */
+#root .child-inline-form .kb-date-picker .kb-date-popover {
+  top: auto !important;
+  right: 0 !important;
+  bottom: calc(100% + 10px) !important;
+  left: auto !important;
+}
+/* Cream, saffron, and red Karnataka calendar backdrop from the reference. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) { background: linear-gradient(135deg, #fffdf7, #fff4d8) !important; }
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before {
+  height: 104px !important;
+  opacity: 1 !important;
+  background: url('/assets/profile-palace-header.png') right 50% / auto 88% no-repeat,radial-gradient(ellipse at 8% 5%, #e60018 0 14%, transparent 15%),linear-gradient(168deg, #e60018 0 8%, #f7ba19 9% 17%, #fff7dc 18% 75%, #f7ba19 76% 84%, #e60018 85% 100%) !important;
+}
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after { height: 58px !important; background: linear-gradient(172deg, transparent 0 18%, #e60018 19% 34%, #f7ba19 35% 51%, #fff7dc 52% 61%, #f7ba19 62% 74%, #e60018 75% 100%) !important; }
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head strong { color: #07533d !important; }
+
+/* Final profile identity-card alignment. */
+.member-profile-page .profile-identity-strip {
+  display: grid !important;
+  grid-template-columns: 78px minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  column-gap: 16px !important;
+  min-height: 92px !important;
+  border-color: rgba(226, 174, 42, .45) !important;
+  border-radius: 16px !important;
+  background:
+    radial-gradient(circle at 0% 50%, rgba(229, 191, 73, .16), transparent 24%),
+    url('/assets/profile-palace-header.png') right 65% / auto 135% no-repeat,
+    linear-gradient(100deg, #fffdf4, #fff8e5) !important;
+}
+.member-profile-page .profile-identity-strip > .member-avatar {
+  grid-column: 1 !important;
+  width: 74px !important;
+  height: 74px !important;
+  margin: 0 !important;
+}
+.member-profile-page .profile-identity-strip > div:nth-child(2) {
+  display: block !important;
+  grid-column: 2 !important;
+  justify-self: start !important;
+  min-width: 0 !important;
+  text-align: left !important;
+}
+.member-profile-page .profile-identity-strip > div:nth-child(2) > strong,
+.member-profile-page .profile-identity-strip > div:nth-child(2) > span {
+  display: block !important;
+  width: auto !important;
+  margin: 0 !important;
+  text-align: left !important;
+}
+.member-profile-page .profile-identity-strip > div:nth-child(2) > strong { color: #07503b !important; font-size: 1.18rem !important; }
+.member-profile-page .profile-identity-strip > div:nth-child(2) > span { margin-top: 3px !important; color: #426058 !important; font-size: .84rem !important; }
+.member-profile-page .profile-photo-control { grid-column: 3 !important; justify-self: end !important; }
+
+@media (max-width: 700px) {
+  .member-profile-page .profile-identity-strip { grid-template-columns: 74px minmax(0, 1fr) !important; }
+  .member-profile-page .profile-photo-control { grid-column: 1 / -1 !important; width: 100%; }
+}
+
+.member-profile-page .profile-collapse summary::after {
+  content: '' !important;
+  width: 8px;
+  height: 8px;
+  margin-right: 3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+}
+.member-profile-page .profile-collapse[open] summary::after { transform: rotate(225deg) translateY(-1px); }
+
+/* Heritage calendar picker shared by all date fields. */
+.kb-date-picker .kb-date-trigger {
+  grid-template-columns: 28px minmax(0, 1fr) 24px !important;
+  min-height: 56px !important;
+  border: 2px solid rgba(226, 174, 42, .72) !important;
+  border-radius: 16px !important;
+  padding: 0 17px !important;
+  color: #69716f !important;
+  background: linear-gradient(115deg, #fffefa, #fff4e5) !important;
+  box-shadow: inset 0 0 0 4px rgba(255,255,255,.58), 0 7px 18px rgba(69, 59, 23, .1) !important;
+  font-size: 1rem !important;
+}
+.kb-date-picker .kb-date-trigger svg { color: #075b42 !important; }
+.kb-date-picker .kb-date-trigger-chevron { justify-self: end; }
+.kb-date-picker .kb-date-trigger:hover,
+.kb-date-picker .kb-date-trigger[aria-expanded="true"] { border-color: #e2ae2a !important; box-shadow: 0 0 0 3px rgba(226,174,42,.17), 0 11px 25px rgba(69,59,23,.16) !important; }
+
+.kb-date-picker .kb-date-popover:not(.kb-month-popover) {
+  isolation: isolate;
+  width: min(560px, calc(100vw - 32px)) !important;
+  border: 2px solid rgba(255,255,255,.86) !important;
+  border-radius: 28px !important;
+  padding: 0 30px 30px !important;
+  overflow: hidden;
+  color: #07533d;
+  background:
+    radial-gradient(circle at 0 100%, rgba(237, 187, 31, .35), transparent 27%),
+    radial-gradient(circle at 100% 10%, rgba(229, 174, 42, .24), transparent 30%),
+    linear-gradient(135deg, #fffdf4 0%, #fff6db 100%) !important;
+  box-shadow: 0 25px 55px rgba(29, 57, 41, .26) !important;
+}
+.kb-date-picker .kb-date-popover:not(.kb-month-popover)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 132px;
+  background:
+    url('/assets/profile-palace-header.png') right 42% / auto 102% no-repeat,
+    linear-gradient(168deg, rgba(230,169,23,.96) 0 16%, rgba(255,253,244,.15) 17% 75%, rgba(232,177,27,.78) 76% 84%, rgba(0,84,59,.94) 85% 100%);
+  opacity: .92;
+}
+.kb-date-picker .kb-date-popover:not(.kb-month-popover)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -10%;
+  bottom: -28px;
+  left: -10%;
+  height: 82px;
+  border-radius: 50% 50% 0 0 / 42% 42% 0 0;
+  background: linear-gradient(172deg, transparent 0 24%, #e8b127 25% 33%, #d81417 34% 44%, #f2b91c 45% 55%, #00543c 56% 100%);
+}
+.kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head { min-height: 150px; margin: 0 -30px 18px !important; padding: 32px 30px 18px; }
+.kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head strong { color: #07533d !important; font-size: clamp(1.35rem, 3vw, 2rem) !important; font-weight: 900 !important; }
+.kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head button { width: 48px !important; height: 48px !important; min-height: 48px !important; border: 0 !important; border-radius: 50% !important; color: #fffdf4 !important; background: #006044 !important; box-shadow: 0 7px 15px rgba(3,70,48,.2) !important; }
+.kb-date-picker .kb-date-weekdays { gap: 10px !important; margin-bottom: 13px !important; }
+.kb-date-picker .kb-date-weekdays span { color: #07533d !important; font-size: .9rem !important; font-weight: 900 !important; }
+.kb-date-picker .kb-date-grid { gap: 10px !important; }
+.kb-date-picker .kb-date-grid button { min-height: 58px; border: 2px solid rgba(221, 203, 154, .42) !important; border-radius: 17px !important; color: #07533d !important; background: rgba(255,255,255,.52) !important; font-size: 1.1rem !important; font-weight: 900 !important; box-shadow: 0 3px 7px rgba(72,64,26,.08); }
+.kb-date-picker .kb-date-grid button.is-muted { color: #98a7a0 !important; background: rgba(232,225,203,.66) !important; }
+.kb-date-picker .kb-date-grid button.is-selected { color: #fffdf3 !important; border-color: #e3ae19 !important; background: linear-gradient(135deg, #006a4a, #00523b) !important; box-shadow: 0 7px 15px rgba(3,70,48,.25) !important; }
+.kb-date-picker .kb-date-actions { position: relative; z-index: 2; margin-top: 18px !important; }
+
+@media (max-width: 600px) {
+  .kb-date-picker .kb-date-popover:not(.kb-month-popover) { width: min(440px, calc(100vw - 24px)) !important; padding: 0 16px 20px !important; border-radius: 22px !important; }
+  .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head { min-height: 114px; margin: 0 -16px 14px !important; padding: 25px 16px 12px; }
+  .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head button { width: 40px !important; height: 40px !important; min-height: 40px !important; }
+  .kb-date-picker .kb-date-grid { gap: 6px !important; }
+  .kb-date-picker .kb-date-grid button { min-height: 42px; border-radius: 12px !important; font-size: .9rem !important; }
+}
+
+/* Use the same compact dashboard-card language for every community panel. */
+.kb-overview-dashboard .kb-management-lower-grid > .kb-overview-panel {
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-color: #e2ae2a !important;
+  background: rgba(255, 253, 244, .96) !important;
+}
+
+.kb-overview-dashboard .kb-management-lower-grid .kb-admin-panel-title {
+  min-height: 46px !important;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  background: linear-gradient(100deg, #004832, #006346 74%, #08744e) !important;
+}
+
+.kb-overview-dashboard .kb-management-lower-grid .kb-admin-panel-title h2,
+.kb-overview-dashboard .kb-management-lower-grid .kb-admin-panel-title > a {
+  color: #fffdf5 !important;
+}
+
+.kb-overview-dashboard .kb-management-notification-list {
+  padding: 0 12px 9px !important;
+  background: rgba(255, 253, 244, .96) !important;
+}
+
+.kb-overview-dashboard .kb-management-notification-list > div {
+  min-height: 48px !important;
+  padding: 7px 0 !important;
+  border-top-color: rgba(141, 115, 44, .17) !important;
+}
+
+.kb-overview-dashboard .kb-management-actions > div:last-child {
+  padding: 10px 12px 12px !important;
+  background: rgba(255, 253, 244, .96) !important;
+}
+
+.kb-overview-dashboard .kb-management-actions > div:last-child > a {
+  min-height: 62px !important;
+  border-color: rgba(226, 174, 42, .58) !important;
+  background: linear-gradient(135deg, #fffdf4, #fff3ce) !important;
+}
+
+/* Match My Dashboard panels to the Community Dashboard card treatment. */
+.kb-overview-dashboard .kb-personal-dashboard-grid > .kb-overview-panel {
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-color: #e2ae2a !important;
+  background: rgba(255, 253, 244, .96) !important;
+}
+
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-admin-panel-title {
+  min-height: 46px !important;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  background: linear-gradient(100deg, #004832, #006346 74%, #08744e) !important;
+}
+
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-admin-panel-title h2,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-admin-panel-title > a,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-admin-panel-title .kb-calendar-title-icon {
+  color: #fffdf5 !important;
+}
+
+.kb-overview-dashboard .kb-personal-dashboard-grid :is(.kb-personal-table-heading, .kb-personal-registration-list, .kb-upcoming-event-list, .kb-personal-notification-list, .kb-my-class-list) {
+  margin-left: 12px !important;
+  margin-right: 12px !important;
+}
+
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-personal-table-heading {
+  margin-top: 9px !important;
+  background: rgba(232, 243, 217, .76) !important;
+}
+
+.kb-overview-dashboard .kb-personal-dashboard-grid :is(.kb-personal-registration-list > div, .kb-upcoming-event-list > div, .kb-personal-notification-list > div, .kb-my-class-list > div) {
+  border-color: rgba(141, 115, 44, .17) !important;
+  background: rgba(255, 253, 244, .78) !important;
+}
+
+.kb-overview-dashboard .kb-personal-dashboard-grid :is(.kb-personal-registration-list > div:nth-child(odd), .kb-upcoming-event-list > div:nth-child(odd), .kb-personal-notification-list > div:nth-child(odd), .kb-my-class-list > div:nth-child(odd)) {
+  background: rgba(255, 243, 206, .72) !important;
+}
+
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-account-summary,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-account-progress,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-account-completion-panel ul,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-account-completion-panel > a,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-personal-attention,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-event-calendar-weekdays,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-event-calendar-grid,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-event-calendar-footer {
+  margin-left: 12px !important;
+  margin-right: 12px !important;
+}
+
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-event-calendar-weekdays,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-event-calendar-grid,
+.kb-overview-dashboard .kb-personal-dashboard-grid .kb-event-calendar-footer {
+  background: rgba(255, 253, 244, .9) !important;
+}
+
+/* Member profile: heritage account workspace. */
+.member-profile-page {
+  min-height: 100%;
+  padding: 8px clamp(16px, 2.4vw, 32px) 28px !important;
+  background:
+    radial-gradient(circle at 5% 10%, rgba(229, 192, 82, .16), transparent 19%),
+    radial-gradient(circle at 95% 8%, rgba(229, 192, 82, .14), transparent 19%),
+    linear-gradient(135deg, #fffdf4, #fff8e4) !important;
+}
+
+.member-profile-shell {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: minmax(230px, 278px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0 !important;
+  overflow: visible !important;
+  border: 1px solid #e2ae2a !important;
+  border-radius: 22px !important;
+  background: rgba(255, 253, 244, .96) !important;
+  box-shadow: 0 14px 34px rgba(76, 70, 34, .14) !important;
+}
+
+.profile-account-hero { display: none !important; }
+
+.profile-tab-strip {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  margin: -60px 64px 20px !important;
+  overflow: hidden;
+  border: 1px solid rgba(226, 174, 42, .34) !important;
+  border-radius: 20px 20px 0 0 !important;
+  background: rgba(255, 253, 244, .98) !important;
+  box-shadow: 0 7px 19px rgba(75, 70, 34, .1) !important;
+}
+
+.profile-tab-strip button {
+  min-height: 48px !important;
+  color: #174f3e !important;
+  font-size: .82rem !important;
+}
+
+.profile-tab-strip .is-active {
+  color: #fffdf4 !important;
+  background: linear-gradient(100deg, #00523a, #087b56) !important;
+}
+
+.profile-tab-strip .is-active::after { display: none !important; }
+.profile-tab-strip .is-active svg { color: #fffdf4 !important; }
+
+.profile-identity-strip {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px !important;
+  min-height: 500px;
+  margin: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid rgba(226, 174, 42, .3) !important;
+  border-radius: 20px 0 0 20px !important;
+  padding: 36px 24px 80px !important;
+  text-align: center;
+  background:
+    linear-gradient(0deg, rgba(0, 83, 60, .95) 0 14%, transparent 14%),
+    url('/assets/profile-palace-header.png') center bottom / 118% auto no-repeat,
+    linear-gradient(180deg, rgba(255, 253, 244, .98), rgba(255, 246, 215, .9)) !important;
+  box-shadow: none !important;
+}
+
+.member-avatar {
+  width: 154px !important;
+  height: 154px !important;
+  margin: 0 auto 4px !important;
+  border: 3px solid #e4ad22 !important;
+  box-shadow: 0 7px 18px rgba(69, 58, 27, .2) !important;
+}
+
+.profile-identity-strip > div:nth-child(2) { display: grid; justify-items: center; gap: 3px; }
+.profile-identity-strip strong { color: #064b38 !important; font-size: 1.06rem !important; }
+.profile-identity-strip span { color: #314d47 !important; font-size: .72rem !important; }
+.profile-identity-strip em {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 9px;
+  border-radius: 999px;
+  padding: 7px 17px;
+  color: #fff6ce;
+  background: linear-gradient(100deg, #00523a, #087b56);
+  font-size: .76rem;
+  font-style: normal;
+  font-weight: 850;
+}
+
+.profile-photo-control {
+  position: absolute !important;
+  top: 15px;
+  right: 20px;
+  z-index: 4;
+}
+.profile-photo-control small, .profile-photo-selected, .profile-photo-uploading { display: none !important; }
+.profile-photo-button { min-width: 160px !important; border-radius: 11px !important; color: #75520a !important; background: #fffdf6 !important; font-weight: 850 !important; }
+
+.member-profile-content {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  padding: 0 !important;
+}
+
+.member-profile-content > #profile-information {
+  gap: 13px !important;
+  min-height: 500px;
+  border: 0 !important;
+  border-radius: 0 20px 20px 0 !important;
+  padding: 66px 24px 18px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#profile-information > .profile-section-heading { display: none !important; }
+.member-profile-form label { gap: 5px !important; color: #124d3d !important; font-size: .76rem !important; font-weight: 850 !important; }
+.member-profile-form input, .member-profile-form select, .member-profile-form textarea { min-height: 44px !important; border-color: rgba(21, 75, 61, .16) !important; border-radius: 11px !important; background: rgba(255, 255, 255, .78) !important; }
+.member-profile-form textarea { min-height: 56px !important; }
+
+.profile-form-split { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 18px !important; }
+.profile-collapse { overflow: hidden; border: 1px solid rgba(226, 174, 42, .46); border-radius: 11px; background: #fff9e8; }
+.profile-collapse summary { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 15px; color: #14503f; cursor: pointer; font-size: .82rem; font-weight: 850; list-style: none; }
+.profile-collapse summary::-webkit-details-marker { display: none; }
+.profile-collapse summary::after { content: '⌄'; font-size: 1.1rem; }
+.profile-collapse[open] summary { border-bottom: 1px solid rgba(226, 174, 42, .35); }
+.profile-collapse-body { display: grid; gap: 11px; padding: 14px; }
+
+.profile-save-bar { position: static !important; min-height: 42px; margin: 0 !important; border: 0 !important; padding: 0 !important; background: transparent !important; backdrop-filter: none !important; }
+.profile-save-bar .ghost { display: none !important; }
+.profile-save-bar .primary { min-width: 194px; border-radius: 999px !important; background: linear-gradient(100deg, #00513a, #087a55) !important; }
+
+@media (max-width: 900px) {
+  .member-profile-shell { grid-template-columns: 1fr; }
+  .profile-tab-strip { margin: 0 !important; border-radius: 20px 20px 0 0 !important; }
+  .profile-identity-strip, .member-profile-content { grid-column: 1; }
+  .profile-identity-strip { grid-row: 2; min-height: auto; border-right: 0 !important; border-bottom: 1px solid rgba(226, 174, 42, .3) !important; border-radius: 0 !important; padding: 28px 20px !important; background-size: 100% auto, auto, auto !important; }
+  .member-profile-content { grid-row: 3; }
+  .member-profile-content > #profile-information { min-height: auto; border-radius: 0 !important; padding-top: 62px !important; }
+  .profile-photo-control { top: 74px; }
+}
+
+@media (max-width: 600px) {
+  .member-profile-page { padding: 12px !important; }
+  .profile-tab-strip { grid-template-columns: 1fr !important; }
+  .profile-tab-strip button { min-height: 43px !important; }
+  .profile-photo-control { position: static !important; margin: 14px auto 0; }
+  .profile-identity-strip { padding-bottom: 20px !important; }
+  .member-profile-content > #profile-information { padding: 20px 14px !important; }
+  .form-two, .form-three, .profile-form-split { grid-template-columns: 1fr !important; }
+  .profile-save-bar .primary { width: 100%; }
+}
+
+/* Keep the established account heading and tabs; only the profile workspace below changes. */
+.profile-account-hero {
+  display: block !important;
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.profile-tab-strip {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: rgba(255, 250, 239, .68) !important;
+  box-shadow: none !important;
+}
+
+.profile-tab-strip button {
+  color: var(--kb-admin-blue) !important;
+  background: transparent !important;
+}
+
+.profile-tab-strip .is-active { color: var(--teal) !important; background: transparent !important; }
+.profile-tab-strip .is-active::after { display: block !important; }
+.profile-tab-strip .is-active svg { color: #b97800 !important; }
+
+.profile-identity-strip { grid-row: 3; }
+.member-profile-content { grid-row: 3; }
+.profile-photo-control { top: 205px; }
+
+@media (max-width: 900px) {
+  .profile-tab-strip { grid-row: 2; }
+  .profile-identity-strip { grid-row: 3; }
+  .member-profile-content { grid-row: 4; }
+  .profile-photo-control { top: 205px; }
+}
+
+@media (max-width: 600px) {
+  .profile-photo-control { position: static !important; }
+}
+
+/* Restore the original member profile presentation. */
+.member-profile-page {
+  padding: clamp(18px, 4vw, 34px) clamp(18px, 5vw, 64px) clamp(34px, 5vw, 64px) !important;
+  background: radial-gradient(circle at 92% 8%, rgba(229, 165, 27, .1), transparent 24%), var(--paper) !important;
+}
+.member-profile-shell {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  grid-template-rows: none !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(7, 63, 60, .12) !important;
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, .92) !important;
+  box-shadow: 0 18px 48px rgba(7, 63, 60, .08) !important;
+}
+.profile-account-hero, .profile-tab-strip, .profile-identity-strip, .member-profile-content { grid-column: auto !important; grid-row: auto !important; }
+.profile-tab-strip { margin: 0 !important; border-radius: 0 !important; }
+.profile-identity-strip {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  gap: 14px !important;
+  align-items: center !important;
+  min-height: 0 !important;
+  margin: 18px 28px 10px !important;
+  border: 1px solid rgba(7, 63, 60, .1) !important;
+  border-radius: 8px !important;
+  padding: 14px 18px !important;
+  text-align: left !important;
+  background: #fff !important;
+  box-shadow: 0 9px 24px rgba(7, 63, 60, .04) !important;
+}
+.member-avatar { width: 58px !important; height: 58px !important; margin: 0 !important; border: 3px solid #e5a51b !important; box-shadow: none !important; }
+.profile-identity-strip > div:nth-child(2) { display: block !important; }
+.profile-identity-strip strong { color: var(--ink) !important; font-size: 1rem !important; }
+.profile-identity-strip span { color: var(--muted) !important; font-size: .84rem !important; }
+.profile-photo-control { position: static !important; top: auto !important; right: auto !important; }
+.profile-photo-control small, .profile-photo-selected, .profile-photo-uploading { display: initial !important; }
+.profile-photo-button { min-width: 120px !important; border-radius: 6px !important; color: #7d5700 !important; background: #fff !important; font-weight: inherit !important; }
+.member-profile-content { padding: 0 28px 28px !important; }
+.member-profile-content > #profile-information {
+  gap: 14px !important;
+  min-height: 0 !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px !important;
+  padding: clamp(16px, 2.4vw, 22px) !important;
+  background: #fff !important;
+  box-shadow: 0 10px 28px rgba(7, 63, 60, .045) !important;
+}
+#profile-information > .profile-section-heading { display: grid !important; }
+.member-profile-form label { gap: 7px !important; color: var(--ink) !important; font-size: .82rem !important; font-weight: 800 !important; }
+.member-profile-form input, .member-profile-form select, .member-profile-form textarea { min-height: 44px !important; border-color: var(--line) !important; border-radius: 5px !important; background: #fff !important; }
+.member-profile-form textarea { min-height: 86px !important; }
+.profile-form-split { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr) !important; gap: 8px !important; }
+.profile-save-bar { position: sticky !important; min-height: 0 !important; margin: 2px -22px -22px !important; border-top: 1px solid var(--line) !important; padding: 12px 22px !important; background: rgba(255, 255, 255, .94) !important; backdrop-filter: blur(10px) !important; }
+.profile-save-bar .ghost { display: inline-flex !important; }
+.profile-save-bar .primary { min-width: 0 !important; border-radius: inherit !important; background: initial !important; }
+
+@media (max-width: 900px) {
+  .member-profile-shell { grid-template-columns: 1fr !important; }
+  .profile-identity-strip, .member-profile-content { grid-column: auto !important; }
+}
+@media (max-width: 600px) {
+  .member-profile-page { padding: clamp(18px, 4vw, 34px) clamp(18px, 5vw, 64px) clamp(34px, 5vw, 64px) !important; }
+  .form-two, .form-three, .profile-form-split { grid-template-columns: initial !important; }
+  .profile-save-bar .primary { width: auto !important; }
+}
+
+/* Profile workspace below the unchanged account header. */
+.profile-tab-strip {
+  min-height: 56px;
+  border-bottom: 1px solid rgba(226, 174, 42, .5) !important;
+  background: rgba(255, 253, 244, .95) !important;
+  box-shadow: 0 6px 16px rgba(70, 64, 27, .08) !important;
+}
+.profile-tab-strip button { min-height: 56px !important; color: #17513f !important; font-size: .92rem !important; }
+.profile-tab-strip .is-active { color: #07533e !important; background: linear-gradient(180deg, rgba(234, 246, 221, .8), rgba(255, 253, 244, .94)) !important; }
+.profile-tab-strip .is-active::after { right: 0 !important; left: 0 !important; height: 3px !important; }
+
+.profile-identity-strip {
+  grid-template-columns: 78px minmax(0, 1fr) auto !important;
+  min-height: 92px;
+  margin: 16px 28px 10px !important;
+  border-color: rgba(226, 174, 42, .36) !important;
+  border-radius: 16px !important;
+  padding: 12px 20px !important;
+  background: linear-gradient(90deg, rgba(255, 253, 244, .98), rgba(255, 248, 226, .88)) !important;
+}
+.member-avatar { width: 74px !important; height: 74px !important; }
+.profile-identity-strip strong { color: #07503b !important; font-size: 1.18rem !important; }
+.profile-identity-strip span { color: #426058 !important; font-size: .84rem !important; }
+.profile-photo-control { justify-self: end !important; display: grid !important; justify-items: center !important; gap: 4px !important; }
+.profile-photo-control small { display: block !important; color: #52625d !important; font-size: .62rem !important; font-weight: 750 !important; }
+.profile-photo-button { min-width: 166px !important; min-height: 44px !important; border-radius: 12px !important; font-weight: 850 !important; }
+
+.member-profile-content { padding: 0 28px 28px !important; }
+.member-profile-content > #profile-information {
+  gap: 12px !important;
+  border-color: rgba(226, 174, 42, .58) !important;
+  border-radius: 18px !important;
+  padding: 16px 20px 10px !important;
+  background: linear-gradient(180deg, rgba(255, 253, 244, .98), rgba(255, 249, 231, .88)) !important;
+}
+#profile-information > .profile-section-heading { display: grid !important; margin: 0 !important; }
+#profile-information > .profile-section-heading span { padding-bottom: 7px !important; border-bottom-color: #e2ae2a !important; color: #07503b !important; font-size: 1.05rem !important; }
+.member-profile-form label { color: #164d3d !important; font-size: .78rem !important; font-weight: 850 !important; }
+.member-profile-form input, .member-profile-form select, .member-profile-form textarea { border-color: rgba(21, 75, 61, .16) !important; border-radius: 8px !important; background: rgba(255, 255, 255, .8) !important; }
+.member-profile-form textarea { min-height: 48px !important; }
+
+.profile-form-split { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 18px !important; }
+.profile-collapse { overflow: hidden; border: 1px solid rgba(226, 174, 42, .42); border-radius: 12px; background: #fffaf0; }
+.profile-collapse summary { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 15px; color: #12503e; cursor: pointer; font-size: .86rem; font-weight: 850; list-style: none; }
+.profile-collapse summary::-webkit-details-marker { display: none; }
+.profile-collapse summary::after { content: '⌄'; font-size: 1.1rem; }
+.profile-collapse[open] summary { border-bottom: 1px solid rgba(226, 174, 42, .35); }
+.profile-collapse-body { display: grid; gap: 11px; padding: 14px; }
+
+.profile-save-bar { position: static !important; margin: 0 !important; border: 0 !important; padding: 0 !important; background: transparent !important; backdrop-filter: none !important; }
+.profile-save-bar .ghost { display: none !important; }
+.profile-save-bar .primary { min-width: 190px !important; border-radius: 999px !important; background: linear-gradient(100deg, #00513a, #087a55) !important; }
+
+@media (max-width: 700px) {
+  .profile-tab-strip { grid-template-columns: 1fr !important; }
+  .profile-identity-strip { grid-template-columns: auto minmax(0, 1fr) !important; }
+  .profile-photo-control { grid-column: 1 / -1; justify-self: stretch; }
+  .profile-photo-button { width: 100%; }
+  .profile-form-split { grid-template-columns: 1fr !important; }
+}
+
+/* Profile tables follow the shared administration table theme. */
+.member-profile-content .table-scroll {
+  overflow-x: auto;
+  border: 1px solid rgba(226, 174, 42, .58);
+  border-radius: 12px;
+  background: #fffdf4;
+  box-shadow: 0 5px 14px rgba(76, 70, 34, .08);
+}
+.member-profile-content .table-scroll table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  color: #19483c;
+  font-size: .78rem;
+}
+.member-profile-content .table-scroll thead { background: linear-gradient(100deg, #004832, #006346 74%, #08744e); }
+.member-profile-content .table-scroll th {
+  display: table-cell;
+  padding: 11px 13px;
+  border-right: 1px solid rgba(255, 255, 255, .16);
+  color: #fffdf5;
+  font-size: .75rem;
+  font-weight: 800;
+  text-align: left;
+  white-space: nowrap;
+}
+.member-profile-content #profile-registrations .table-scroll th > svg {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: -3px;
+}
+.member-profile-content .table-scroll td {
+  padding: 10px 13px;
+  border-top: 1px solid rgba(141, 115, 44, .17);
+  border-right: 1px solid rgba(141, 115, 44, .1);
+  background: rgba(255, 253, 244, .84);
+  font-size: .78rem;
+  font-weight: 600;
+}
+.member-profile-content .table-scroll tbody tr:nth-child(odd) td { background: rgba(255, 243, 206, .72); }
+.member-profile-content .table-scroll :is(.mini-action-link, .table-icon-button) {
+  min-height: 30px;
+  border: 1px solid #168064;
+  border-radius: 7px;
+  padding: 4px 9px;
+  color: #075842;
+  background: #fffdf4;
+  font-size: .72rem;
+  font-weight: 800;
+}
+.member-profile-content .table-scroll .danger { border-color: #dd5a55; color: #c2342e; }
+
+.member-profile-content .table-scroll .profile-themed-table { width: 100% !important; min-width: 620px !important; border-collapse: collapse !important; }
+.member-profile-content .table-scroll .profile-themed-table thead { background: #005b42 !important; }
+.member-profile-content .table-scroll .profile-themed-table th { padding: 12px 14px !important; color: #fffdf5 !important; background: #005b42 !important; border-right: 1px solid rgba(255,255,255,.17) !important; font-size: .78rem !important; font-weight: 800 !important; }
+.member-profile-content .table-scroll .profile-themed-table td { padding: 11px 14px !important; color: #19483c !important; background: #fff8e3 !important; border-top: 1px solid rgba(141,115,44,.2) !important; border-right: 1px solid rgba(141,115,44,.14) !important; font-size: .78rem !important; font-weight: 600 !important; }
+.member-profile-content .table-scroll .profile-themed-table tbody tr:nth-child(even) td { background: #fffdf4 !important; }
+
+/* Family and children use the same profile-card and table styling. */
+.member-profile-content > #profile-information + .member-profile-form {
+  gap: 13px !important;
+  border-color: rgba(226, 174, 42, .58) !important;
+  border-radius: 18px !important;
+  padding: 16px 20px 20px !important;
+  background: linear-gradient(180deg, rgba(255, 253, 244, .98), rgba(255, 249, 231, .88)) !important;
+}
+.member-profile-content > #profile-information + .member-profile-form .profile-section-heading { margin: 0 !important; }
+.member-profile-content > #profile-information + .member-profile-form .profile-section-heading span { color: #07503b !important; border-bottom-color: #e2ae2a !important; }
+.member-profile-content > #profile-information + .member-profile-form .child-inline-form > :is(input, select, button) { min-height: 44px !important; border-radius: 8px !important; }
+.member-profile-content > #profile-information + .member-profile-form .child-inline-form > .button { background: linear-gradient(100deg, #00513a, #087a55) !important; }
+.member-profile-content > #profile-information + .member-profile-form .table-scroll { border-color: rgba(226, 174, 42, .58) !important; }
+.member-profile-content > #profile-information + .member-profile-form .table-scroll thead { background: linear-gradient(100deg, #004832, #006346 74%, #08744e) !important; }
+.member-profile-content > #profile-information + .member-profile-form .table-scroll th {
+  color: #fffdf5 !important;
+  background: transparent !important;
+  font-weight: 800 !important;
+}
+.member-profile-content > #profile-information + .member-profile-form .table-scroll td { color: #19483c !important; }
+
+/* Keep the dashboard switcher readable on the narrowest phones. The full
+   tab name remains visible; its decorative icon gives up space first. */
+@media (max-width: 360px) {
+  .kb-overview-dashboard .kb-dashboard-mode-switcher > div {
+    grid-template-columns: 1fr !important;
+    border-radius: 18px !important;
+  }
+
+  .kb-overview-dashboard .kb-dashboard-mode-switcher button {
+    gap: 4px !important;
+    min-height: 40px !important;
+    padding-inline: 10px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap;
+  }
+
+  .kb-overview-dashboard .kb-dashboard-mode-switcher button > svg {
+    display: block;
   }
 }
 
@@ -12238,6 +14051,63 @@ textarea {
 
 .donation-purpose-note strong {
   color: var(--red);
+}
+
+.donate-support-copy > p:not(.eyebrow) {
+  max-width: 60ch;
+  margin: 0 0 13px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.donate-support-copy .support-tax-id {
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.donate-support-copy .support-together {
+  color: var(--red);
+  font-weight: 750;
+}
+
+.donate-support-copy h3 {
+  margin: 28px 0 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+}
+
+.donation-check-card {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid rgba(208, 152, 17, 0.42);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 252, 243, 0.96), rgba(247, 238, 207, 0.72));
+  box-shadow: 0 14px 28px rgba(10, 64, 54, 0.09);
+}
+
+.donation-check-card h3 {
+  margin: 0 0 8px;
+}
+
+.donation-check-card p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.donation-check-card address {
+  color: var(--ink);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.65;
+}
+
+.paypal-card-note {
+  display: block;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.45;
 }
 
 .paypal-smart-buttons {
@@ -20018,45 +21888,52 @@ td {
   }
 
   .announcement-strip {
-    padding-block: 8px;
+    padding: 7px 8px;
   }
 
   .announcement-viewport {
-    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    width: 100%;
   }
 
   .announcement-track {
-    gap: 14px;
-    padding-inline: 14px;
-    animation-duration: 34s;
+    display: contents;
   }
 
   .announcement-card {
-    gap: 9px;
-    max-width: min(88vw, 520px);
-    min-width: min(88vw, 520px);
-    border-radius: 12px;
-    padding: 9px;
-    text-align: left;
-    white-space: normal;
+    width: 100%;
+    min-height: 42px;
+    gap: 7px;
+    padding: 3px 5px 3px 3px;
   }
 
   .announcement-kicker {
-    flex: 0 0 auto;
-    padding: 6px 9px;
-    font-size: 0.68rem;
+    gap: 5px;
+    padding: 0 10px;
+    font-size: 0.63rem;
   }
 
-  .announcement-card strong {
+  .announcement-card strong,
+  .announcement-message-link {
     min-width: 0;
-    font-size: 0.88rem;
-    line-height: 1.25;
+    font-size: 0.7rem;
+    line-height: 1.2;
   }
 
-  .announcement-strip a {
-    flex: 0 0 auto;
-    padding: 8px 10px;
-    font-size: 0.78rem;
+  .announcement-message-link {
+    padding: 0;
+  }
+
+  .announcement-age {
+    display: none;
+  }
+
+  .announcement-controls {
+    gap: 2px;
+  }
+
+  .announcement-controls button {
+    width: 26px;
+    height: 26px;
   }
 
   .class-card {
@@ -26983,6 +28860,14 @@ tbody tr:hover > td,
   font-weight: inherit;
   opacity: 1;
   pointer-events: auto;
+}
+
+/* Dense table detail actions intentionally remain icon-only. Their accessible
+   name and hover hint are supplied by the button's aria-label and title. */
+.admin-route-content .icon-action-button {
+  width: 34px;
+  padding: 0;
+  gap: 0;
 }
 
 .admin-route-content .icon-action-button span::after {
@@ -41696,6 +43581,9 @@ button {
 /* Public desktop header: compact glass navigation inspired by the site design system. */
 @media (min-width: 901px) {
   .site-shell:not(.is-admin-route) .site-header {
+    position: relative;
+    z-index: 30;
+    isolation: isolate;
     width: 100%;
     max-width: none;
     min-height: 70px;
@@ -41705,10 +43593,10 @@ button {
     border: 1px solid rgba(255, 255, 255, 0.38);
     border-radius: 0;
     background:
-      linear-gradient(100deg, rgba(2, 79, 65, 0.66), rgba(14, 117, 91, 0.48) 52%, rgba(3, 78, 65, 0.62)),
-      url('/assets/kannada-bharati-hero.png') center 38% / cover no-repeat;
+      linear-gradient(100deg, rgba(0, 59, 49, 0.94), rgba(3, 83, 66, 0.86) 52%, rgba(0, 54, 46, 0.92)),
+      url('/assets/kannada-bharati-hero.png') center 12% / cover no-repeat;
     background-blend-mode: normal;
-    box-shadow: 0 10px 28px rgba(2, 52, 44, 0.18), inset 0 1px rgba(255, 255, 255, 0.32), inset 0 -1px rgba(255, 231, 142, 0.44);
+    box-shadow: 0 10px 28px rgba(2, 52, 44, 0.18), inset 0 1px rgba(255, 255, 255, 0.32), inset 0 -2px #efbd33;
     backdrop-filter: blur(12px) saturate(1.1);
   }
 
@@ -41726,7 +43614,7 @@ button {
     flex: 0 1 auto;
     margin-left: auto;
     justify-content: flex-end;
-    gap: 2px;
+    gap: clamp(7px, 0.9vw, 16px);
     min-width: 0;
     padding: 0;
     background: transparent;
@@ -41749,6 +43637,12 @@ button {
     font-weight: 750;
   }
 
+  .site-shell:not(.is-admin-route) .main-nav > a.active:not(.nav-donate) {
+    color: #fff8d2;
+    background: linear-gradient(135deg, rgba(105, 133, 57, 0.88), rgba(22, 87, 70, 0.9));
+    box-shadow: inset 0 1px rgba(255, 244, 177, 0.24), 0 6px 14px rgba(0, 29, 24, 0.18);
+  }
+
   .site-shell:not(.is-admin-route) .main-nav > a::before { bottom: 3px; height: 2px; }
   .site-shell:not(.is-admin-route) .main-nav > .nav-tool { min-width: 46px; padding-inline: 8px; justify-content: center; }
   .site-shell:not(.is-admin-route) .main-nav > .nav-tool svg { width: 18px; height: 18px; }
@@ -41759,6 +43653,7 @@ button {
     .site-shell:not(.is-admin-route) .brand-logo { width: 56px; height: 48px; }
     .site-shell:not(.is-admin-route) .brand strong { font-size: 1rem; }
     .site-shell:not(.is-admin-route) .brand small { font-size: 0.69rem; }
+    .site-shell:not(.is-admin-route) .main-nav { gap: 5px; }
     .site-shell:not(.is-admin-route) .main-nav > a,
     .site-shell:not(.is-admin-route) .main-nav > .nav-tool { padding-inline: 6px; font-size: 0.7rem; }
     .site-shell:not(.is-admin-route) .public-join-link { padding-inline: 11px !important; font-size: 0.72rem; }
@@ -43793,3 +45688,142 @@ body:has(.login-page) .site-header {
     scroll-snap-align: start;
   }
 }
+
+/* The hero art is a dedicated layer so it remains crisp above the landscape. */
+.kb-overview-dashboard .kb-overview-heading-yaksha {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: clamp(100px, 9vw, 150px);
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0,57,39,.06), rgba(0,57,39,0) 88%), url('/assets/register-karnataka-heritage-background.png') left center / auto 142px no-repeat;
+  opacity: .9;
+  filter: saturate(1.08) contrast(1.03);
+  mix-blend-mode: screen;
+}
+
+/* Every dark-green check-in section header uses the light text treatment.
+   The Program overview block is not a .checkin-card, so it needs this shared
+   selector as well. */
+.admin-route-content :is(.checkin-card, .checkin-program-overview, .checkin-find-card, .checkin-summary-card) > .checkin-card-heading {
+  color: #fffdf2 !important;
+  background: linear-gradient(100deg, #004b36, #006344) !important;
+}
+
+.admin-route-content :is(.checkin-card, .checkin-program-overview, .checkin-find-card, .checkin-summary-card) > .checkin-card-heading h2 {
+  color: #fffdf2 !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .16);
+}
+
+.admin-route-content :is(.checkin-card, .checkin-program-overview, .checkin-find-card, .checkin-summary-card) > .checkin-card-heading p {
+  color: #dff3e7 !important;
+  font-weight: 600 !important;
+}
+
+/* Final dashboard cascade: this is intentionally the last dashboard block. */
+/* Final compact calendar overrides. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) {
+  width: min(440px, calc(100vw - 28px)) !important;
+  padding: 0 18px 16px !important;
+}
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head {
+  min-height: 94px !important;
+  margin: 0 -18px 10px !important;
+  padding: 18px 18px 10px !important;
+}
+#root .kb-date-picker .kb-date-weekdays { gap: 6px !important; margin-bottom: 7px !important; }
+#root .kb-date-picker .kb-date-grid { gap: 6px !important; }
+#root .kb-date-picker .kb-date-grid button,
+#root .kb-date-picker .kb-date-grid button.is-muted {
+  min-height: 38px !important;
+  border-color: #eee3c8 !important;
+  color: #07533d !important;
+  background: #fffaf0 !important;
+  box-shadow: 0 2px 5px rgba(72,64,26,.06) !important;
+}
+#root .kb-date-picker .kb-date-grid button.is-muted { color: #a4aca7 !important; background: #f4efe4 !important; }
+#root .kb-date-picker .kb-date-grid button.is-selected { color: #fffdf3 !important; border-color: #e3ae19 !important; background: linear-gradient(135deg,#006a4a,#00523b) !important; }
+#root .kb-date-picker .kb-date-actions { display: none !important; }
+
+.site-shell.is-admin-route .admin-route-content:has(.kb-overview-dashboard) {
+  padding: 0 !important;
+  background: #fffdf4 !important;
+}
+
+.kb-overview-dashboard {
+  position: relative !important;
+  isolation: isolate !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: linear-gradient(180deg, rgba(255,253,243,.55), rgba(255,250,228,.8)), url('/assets/login-karnataka-heritage-background.png') center / cover fixed !important;
+}
+.kb-overview-dashboard::before { content: '' !important; position: absolute !important; z-index: -1 !important; inset: 0 !important; pointer-events: none !important; background: url('/assets/login-karnataka-heritage-background.png') center bottom / 100% auto no-repeat !important; opacity: .48 !important; }
+.kb-overview-dashboard .kb-overview-heading { display: flex !important; min-height: clamp(132px,11.5vw,164px) !important; margin: 0 0 -4px !important; padding: 37px clamp(28px,8vw,124px) 38px !important; overflow: hidden !important; border: 1px solid rgba(229,174,31,.68) !important; border-radius: 0 !important; background-image: linear-gradient(90deg,rgba(0,68,47,.96) 0%,rgba(0,79,53,.9) 52%,rgba(0,85,58,.28) 70%,rgba(0,85,58,.06) 100%),url('/assets/login-karnataka-heritage-background.png') !important; background-position: center,center 44% !important; background-repeat: no-repeat !important; background-size: cover,cover !important; box-shadow: 0 8px 20px rgba(40,68,45,.16) !important; }
+.kb-overview-dashboard .kb-overview-heading > div { z-index: 3 !important; max-width: min(52%,610px) !important; }
+.kb-overview-dashboard .kb-overview-heading h1 { color: #fffdf1 !important; font-size: clamp(1.45rem,2.2vw,2.2rem) !important; font-weight: 850 !important; letter-spacing: -.035em !important; }
+.kb-overview-dashboard .kb-overview-heading p { color: rgba(255,253,241,.92) !important; font-size: .82rem !important; }
+.kb-overview-dashboard .kb-overview-heading-art { display: none !important; }
+.kb-overview-dashboard > .kb-dashboard-mode-switcher,
+.kb-overview-dashboard > .kb-overview-metrics,
+.kb-overview-dashboard > .kb-admin-operations-grid,
+.kb-overview-dashboard > .kb-management-lower-grid,
+.kb-overview-dashboard > .kb-personal-dashboard-grid {
+  width: calc(100% - 32px) !important;
+  margin-left: 16px !important;
+  margin-right: 16px !important;
+  margin-bottom: 24px !important;
+}
+.kb-overview-dashboard .kb-dashboard-mode-switcher { position: relative !important; z-index: 4 !important; width: calc(100% - 32px) !important; max-width: none !important; grid-template-columns: minmax(0,1fr) auto !important; grid-template-rows: auto !important; margin: -26px 16px 16px !important; padding: 0 !important; }
+.kb-overview-dashboard .kb-dashboard-mode-switcher > div { display: grid !important; grid-template-columns: 202px 260px !important; max-width: 462px !important; min-height: 40px !important; margin-left: 104px !important; padding: 2px !important; border-color: rgba(209,155,22,.5) !important; border-radius: 999px !important; background: rgba(255,254,242,.96) !important; box-shadow: 0 8px 20px rgba(40,69,41,.2) !important; }
+.kb-overview-dashboard .kb-dashboard-mode-switcher button { min-height: 36px !important; padding-inline: 13px !important; font-size: .74rem !important; white-space: nowrap !important; }
+.kb-overview-dashboard .kb-dashboard-mode-switcher button.active { background: linear-gradient(100deg,#00563e,#087a54) !important; }
+.kb-overview-dashboard .kb-dashboard-mode-switcher > div { overflow: hidden !important; }
+@media (max-width: 760px) {
+  .kb-overview-dashboard .kb-dashboard-mode-switcher > div {
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr) !important;
+    width: calc(100% - 20px) !important;
+    max-width: 462px !important;
+    margin-left: 10px !important;
+  }
+}
+.kb-overview-dashboard .kb-dashboard-mode-switcher > p { display: none !important; }
+.kb-overview-dashboard .kb-dashboard-mode-switcher > aside { grid-column: 2 !important; grid-row: 1 !important; min-height: 40px !important; padding-inline: 14px !important; border: 1px solid rgba(209,155,22,.46) !important; border-radius: 999px !important; background: rgba(255,254,242,.96) !important; box-shadow: 0 6px 17px rgba(40,69,41,.13) !important; font-size: .67rem !important; }
+.kb-overview-dashboard .kb-overview-metrics { grid-template-columns: repeat(4,minmax(0,1fr)) !important; gap: 14px !important; margin-bottom: 16px !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric { min-height: 82px !important; grid-template-columns: 48px minmax(0,1fr) !important; gap: 10px !important; padding: 10px 16px 18px !important; overflow: hidden !important; border: 1px solid #e6b332 !important; border-radius: 16px !important; background: linear-gradient(90deg,rgba(255,253,243,.98),rgba(255,248,222,.86)),url('/assets/profile-palace-header.png') right 50% / auto 100% no-repeat !important; box-shadow: 0 7px 16px rgba(66,55,20,.13) !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric::after { content: '' !important; z-index: -1 !important; right: -10% !important; top: auto !important; bottom: -9px !important; left: -10% !important; width: auto !important; height: 28px !important; border-radius: 50% 50% 0 0 / 70% 70% 0 0 !important; background: linear-gradient(174deg,transparent 0 25%,#efb826 26% 34%,#00533c 35% 100%) !important; transform: none !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric-icon, .kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric:nth-child(n) .member-dashboard-metric-icon { width: 48px !important; height: 48px !important; flex-basis: 48px !important; color: #fffdf1 !important; border: 2px solid #e6b523 !important; background: #00543e !important; box-shadow: 0 2px 0 rgba(150,98,2,.5),0 3px 9px rgba(3,61,44,.2) !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric strong { color: #004b37 !important; font-size: 1.55rem !important; font-weight: 850 !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric small { color: #175345 !important; font-size: .68rem !important; font-weight: 800 !important; }
+.kb-overview-dashboard .kb-overview-metrics .member-dashboard-metric > svg { display: none !important; }
+.kb-overview-dashboard .kb-admin-operations-grid { grid-template-columns: minmax(0,2.05fr) minmax(330px,1fr) !important; gap: 16px !important; margin-bottom: 16px !important; }
+.kb-overview-dashboard .kb-management-lower-grid { grid-template-columns: minmax(0,1.42fr) minmax(330px,1fr) !important; gap: 16px !important; }
+.kb-overview-dashboard .kb-overview-panel { border-color: rgba(215,171,58,.52) !important; border-radius: 16px !important; background: rgba(255,253,244,.9) !important; box-shadow: 0 8px 21px rgba(74,79,43,.13) !important; }
+.kb-overview-dashboard .kb-recent-registrations { padding: 0 !important; overflow: hidden !important; border-color: #e2ae2a !important; background: rgba(255,253,244,.95) !important; }
+.kb-overview-dashboard .kb-recent-registrations .kb-admin-panel-title { min-height: 46px !important; margin: 0 !important; padding: 10px 16px !important; background: linear-gradient(100deg,#004832,#006346 74%,#08744e) !important; }
+.kb-overview-dashboard .kb-recent-registrations .kb-admin-panel-title h2, .kb-overview-dashboard .kb-recent-registrations .kb-admin-panel-title a { color: #fffdf5 !important; }
+.kb-overview-dashboard .kb-registration-tabs { display: none !important; }
+.kb-overview-dashboard .kb-registration-table-wrap { border: 0 !important; border-radius: 0 0 15px 15px !important; }
+.kb-overview-dashboard .kb-registration-table { min-width: 0 !important; font-size: .68rem !important; }
+.kb-overview-dashboard .kb-registration-table th { padding: 8px 10px !important; color: #1c5947 !important; background: rgba(231,242,216,.75) !important; font-size: .62rem !important; }
+.kb-overview-dashboard .kb-registration-table td { height: 39px !important; padding: 5px 10px !important; border-top-color: rgba(141,115,44,.17) !important; color: #26433d !important; font-size: .67rem !important; font-weight: 650 !important; background: rgba(255,253,244,.78) !important; }
+.kb-overview-dashboard .kb-registration-table tbody tr:nth-child(odd) td { background: rgba(255,243,206,.72) !important; }
+.kb-overview-dashboard .kb-registration-table td:first-child strong { color: #174c3d !important; font-size: .68rem !important; }
+.kb-overview-dashboard .kb-registration-table td:last-child a { min-width: 53px !important; padding: 4px 9px !important; border-color: #168064 !important; border-radius: 6px !important; color: #075842 !important; background: #fffdf4 !important; }
+.kb-overview-dashboard .kb-approval-panel { display: flex !important; flex-direction: column !important; padding: 12px !important; border-color: #e2af2d !important; background: linear-gradient(180deg,#00583f 0 51px,rgba(255,249,227,.97) 51px) !important; }
+.kb-overview-dashboard .kb-approval-heading { margin: -2px 0 17px !important; }
+.kb-overview-dashboard .kb-approval-heading > span { color: #f2ba24 !important; background: rgba(255,244,204,.12) !important; }
+.kb-overview-dashboard .kb-approval-heading h2, .kb-overview-dashboard .kb-approval-heading small { color: #fffdf1 !important; }
+.kb-overview-dashboard .kb-approval-heading strong { color: #f4bb23 !important; }
+.kb-overview-dashboard .kb-approval-list { border-color: rgba(227,185,82,.45) !important; border-radius: 12px !important; background: rgba(255,254,245,.92) !important; }
+.kb-overview-dashboard .kb-approval-list a { min-height: 48px !important; color: #243f39 !important; font-size: .72rem !important; }
+.kb-overview-dashboard .kb-review-all { min-height: 34px !important; margin-top: 8px !important; border-radius: 8px !important; background: linear-gradient(100deg,#005136,#00734c) !important; }
+.kb-overview-dashboard .kb-management-lower-grid .kb-overview-panel { padding: 11px 14px !important; background: rgba(255,253,244,.9) !important; }
+.kb-overview-dashboard .kb-management-lower-grid .kb-admin-panel-title { margin-bottom: 4px !important; }
+.kb-overview-dashboard .kb-management-notification-list > div { min-height: 42px !important; border-top-color: rgba(151,122,47,.16) !important; }
+.kb-overview-dashboard .kb-management-actions > div:last-child { gap: 10px !important; }
+.kb-overview-dashboard .kb-management-actions > div:last-child > a { min-height: 65px !important; padding: 9px 11px !important; border-color: rgba(210,167,61,.47) !important; border-radius: 11px !important; background: linear-gradient(135deg,rgba(242,250,228,.95),rgba(255,245,216,.9)) !important; }
+@media (max-width: 1050px) { .kb-overview-dashboard .kb-admin-operations-grid, .kb-overview-dashboard .kb-management-lower-grid { grid-template-columns: 1fr !important; } .kb-overview-dashboard .kb-dashboard-mode-switcher { width: calc(100% - 34px) !important; } }
+@media (max-width: 760px) { .kb-overview-dashboard { padding: 10px !important; background-attachment: scroll !important; } .kb-overview-dashboard .kb-overview-heading { min-height: 125px !important; padding: 22px 18px 38px 94px !important; background-size: cover,240px auto,cover !important; background-position: center,left center,center !important; } .kb-overview-dashboard .kb-overview-heading > div { max-width: 100% !important; } .kb-overview-dashboard .kb-overview-heading-art, .kb-overview-dashboard .kb-dashboard-mode-switcher > aside { display: none !important; } .kb-overview-dashboard .kb-dashboard-mode-switcher { width: calc(100% - 12px) !important; margin-bottom: 12px !important; } .kb-overview-dashboard .kb-overview-metrics { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 9px !important; } .kb-overview-dashboard .kb-registration-table { min-width: 630px !important; } }
+@media (max-width: 480px) { .kb-overview-dashboard .kb-overview-heading { min-height: 116px !important; padding-left: 72px !important; background-size: cover,200px auto,cover !important; } .kb-overview-dashboard .kb-overview-heading h1 { font-size: 1.28rem !important; } .kb-overview-dashboard .kb-overview-heading p { font-size: .68rem !important; } .kb-overview-dashboard .kb-dashboard-mode-switcher button { padding-inline: 9px !important; font-size: .68rem !important; } .kb-overview-dashboard .kb-management-actions > div:last-child { grid-template-columns: 1fr !important; } }

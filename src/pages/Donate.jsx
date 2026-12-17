@@ -41,6 +41,35 @@ const donationNotes = {
   }
 };
 
+const supportContent = {
+  en: {
+    eyebrow: 'Support us',
+    title: 'Help Kannada Bharati grow',
+    intro: 'Kannada Bharati is a volunteer-led non-profit organization registered in the State of Washington.',
+    taxId: 'Washington Tax ID: 81-4636537',
+    mission: 'We unite the Kannada diaspora and promote the art, literature, culture, and traditional values of Karnataka.',
+    invitation: 'You can support our cause with a donation, your time, or your expertise. Funds collected through donations are used for projects and events that advance our mission.',
+    together: 'Together, we can make a difference.',
+    helpsTitle: 'Your support helps with',
+    checkTitle: 'Donate by check',
+    checkIntro: 'Please make your check payable to Kannada Bharati and mail it to:',
+    cardNote: 'Debit and credit cards are processed securely through PayPal.'
+  },
+  kn: {
+    eyebrow: 'ನಮ್ಮನ್ನು ಬೆಂಬಲಿಸಿ',
+    title: 'ಕನ್ನಡ ಭಾರತಿಯ ಬೆಳವಣಿಗೆಗೆ ಕೈಜೋಡಿಸಿ',
+    intro: 'ಕನ್ನಡ ಭಾರತಿ ವಾಷಿಂಗ್ಟನ್ ರಾಜ್ಯದಲ್ಲಿ ನೋಂದಾಯಿತ ಸ್ವಯಂಸೇವಕ-ನಿರ್ವಹಿತ ಲಾಭರಹಿತ ಸಂಸ್ಥೆಯಾಗಿದೆ.',
+    taxId: 'Washington Tax ID: 81-4636537',
+    mission: 'ನಾವು ಕನ್ನಡ ಸಮುದಾಯವನ್ನು ಒಗ್ಗೂಡಿಸಿ ಕರ್ನಾಟಕದ ಕಲೆ, ಸಾಹಿತ್ಯ, ಸಂಸ್ಕೃತಿ ಮತ್ತು ಪರಂಪರೆಯ ಮೌಲ್ಯಗಳನ್ನು ಉತ್ತೇಜಿಸುತ್ತೇವೆ.',
+    invitation: 'ನೀವು ದೇಣಿಗೆ, ಸಮಯ ಅಥವಾ ನಿಮ್ಮ ಪರಿಣತಿಯ ಮೂಲಕ ನಮ್ಮ ಉದ್ದೇಶವನ್ನು ಬೆಂಬಲಿಸಬಹುದು. ದೇಣಿಗೆಯ ಹಣವನ್ನು ನಮ್ಮ ಧ್ಯೇಯಕ್ಕೆ ನೆರವಾಗುವ ಯೋಜನೆಗಳು ಮತ್ತು ಕಾರ್ಯಕ್ರಮಗಳಿಗೆ ಬಳಸಲಾಗುತ್ತದೆ.',
+    together: 'ಒಟ್ಟಾಗಿ ನಾವು ಬದಲಾವಣೆ ತರಬಹುದು.',
+    helpsTitle: 'ನಿಮ್ಮ ಬೆಂಬಲ ಸಹಾಯ ಮಾಡುವ ಕ್ಷೇತ್ರಗಳು',
+    checkTitle: 'ಚೆಕ್ ಮೂಲಕ ದೇಣಿಗೆ',
+    checkIntro: 'ಚೆಕ್ ಅನ್ನು Kannada Bharati ಹೆಸರಿಗೆ ಬರೆಯಿರಿ ಮತ್ತು ಈ ವಿಳಾಸಕ್ಕೆ ಕಳುಹಿಸಿ:',
+    cardNote: 'ಡೆಬಿಟ್ ಮತ್ತು ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ಪಾವತಿಗಳನ್ನು PayPal ಮೂಲಕ ಸುರಕ್ಷಿತವಾಗಿ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಲಾಗುತ್ತದೆ.'
+  }
+};
+
 function withDefaultFundraiser(records) {
   const activeRecords = Array.isArray(records) ? records : [];
   if (activeRecords.some((record) => record.id === defaultFundraiser.id || record.title === defaultFundraiser.title)) {
@@ -61,6 +90,7 @@ export default function Donate() {
   const [hostedPayment, setHostedPayment] = useState({ donateUrl: fallbackDonateLink, environment: 'unknown' });
   const donationFormRef = useRef(null);
   const { language, t } = useLanguage();
+  const support = supportContent[language] || supportContent.en;
   const causes = useMemo(() => fundraisers.filter((cause) => cause.status !== 'Completed'), [fundraisers]);
   const publicFundraisers = useMemo(() => causes.filter((cause) => cause.id !== defaultFundraiser.id), [causes]);
   const selectedCauseRecord = causes.find((item) => item.id === selectedCause) || causes[0];
@@ -352,14 +382,32 @@ export default function Donate() {
         )}
       </section>
       <section className="section two-column">
-        <div>
-          <h2>{t('supportHelps')}</h2>
+        <div className="donate-support-copy">
+          <p className="eyebrow">{support.eyebrow}</p>
+          <h2>{support.title}</h2>
+          <p>{support.intro}</p>
+          <p className="support-tax-id">{support.taxId}</p>
+          <p>{support.mission}</p>
+          <p>{support.invitation}</p>
+          <p className="support-together">{support.together}</p>
+          <h3>{support.helpsTitle}</h3>
           <ul className="check-list">
             <li>Kannada language education</li>
             <li>Classroom and venue costs</li>
             <li>Community events and performances</li>
             <li>Student showcases and volunteer operations</li>
           </ul>
+          <article className="donation-check-card">
+            <div>
+              <h3>{support.checkTitle}</h3>
+              <p>{support.checkIntro}</p>
+              <address>
+                Kannada Bharati<br />
+                PO Box 7294<br />
+                Bellevue, WA 98008
+              </address>
+            </div>
+          </article>
         </div>
         <form className="donation-panel" onSubmit={handleDonate} ref={donationFormRef}>
           <div className="donation-purpose-note">
@@ -439,6 +487,7 @@ export default function Donate() {
             <small className="paypal-powered">
               Powered by <strong>PayPal</strong>
             </small>
+            <small className="paypal-card-note">{support.cardNote}</small>
           </div>
           {hostedPayment && hostedPayment.environment !== 'sandbox' && (
             <a

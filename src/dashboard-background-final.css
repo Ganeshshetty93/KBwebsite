@@ -1,0 +1,93 @@
+/* Dedicated Karnataka heritage backdrop for the dashboard workspace. */
+.site-shell.is-admin-route .admin-route-content:has(.kb-overview-dashboard) {
+  background: #fff9e6 !important;
+}
+
+.kb-overview-dashboard {
+  background: url('/assets/dashboard/karnataka-heritage-dashboard-background.png') center / cover no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+.kb-overview-dashboard::before {
+  display: none !important;
+}
+
+/* Keep the check-in title in its existing header, while giving it the same
+   undimmed Karnataka heritage artwork used by the dashboard. */
+.admin-route-content .admin-page-header.is-event-checkin-header {
+  min-height: 132px;
+  border: 0;
+  color: #fffdf5;
+  background:
+    linear-gradient(90deg, rgba(0, 48, 37, .84) 0%, rgba(0, 58, 43, .67) 43%, rgba(0, 68, 48, .24) 72%, rgba(0, 68, 48, .02) 100%),
+    url('/assets/dashboard/event-checkin-heritage-background.png') center 15% / cover no-repeat !important;
+}
+
+.admin-route-content .admin-page-header.is-event-checkin-header::after {
+  background: linear-gradient(90deg, #f7bd25, rgba(247, 189, 37, .45), transparent);
+  opacity: 1;
+}
+
+.admin-route-content .admin-page-header.is-event-checkin-header :is(h1, small, p, p span) {
+  color: #fffdf5 !important;
+}
+
+.admin-route-content .admin-page-header.is-event-checkin-header .admin-page-header-copy {
+  position: relative;
+  z-index: 1;
+}
+
+/* The supplied Karnataka scene belongs to the whole Event check-in workspace. */
+.site-shell.is-admin-route .admin-route-content:has(.admin-page-header.is-event-checkin-header) {
+  min-height: 100%;
+  background: url('/assets/dashboard/event-checkin-heritage-background.png') center top / cover fixed !important;
+}
+
+/* Shared admin heritage surface: every workspace uses the Event check-in
+   background while cards and tables remain readable on their own surfaces. */
+.site-shell.is-admin-route .admin-route-content {
+  min-height: 100%;
+  background: url('/assets/dashboard/event-checkin-heritage-background.png') center top / cover fixed !important;
+}
+
+.site-shell.is-admin-route .admin-page-header {
+  min-height: 132px;
+  border: 0 !important;
+  color: #fffdf5 !important;
+  background:
+    linear-gradient(90deg, rgba(0, 48, 37, .84) 0%, rgba(0, 58, 43, .67) 43%, rgba(0, 68, 48, .24) 72%, rgba(0, 68, 48, .02) 100%),
+    url('/assets/dashboard/event-checkin-heritage-background.png') center 15% / cover no-repeat !important;
+}
+
+.site-shell.is-admin-route .admin-page-header :is(h1, small, p, p span) {
+  color: #fffdf5 !important;
+}
+
+.site-shell.is-admin-route .admin-page-header::after {
+  background: linear-gradient(90deg, #f7bd25, rgba(247, 189, 37, .45), transparent) !important;
+  opacity: 1 !important;
+}
+
+/* Keep the program cards visually separate from the event-detail table. */
+.admin-route-content:has(.checkin-overview-grid) .checkin-program-overview {
+  margin-bottom: 18px !important;
+}
+
+@media (max-width: 760px) {
+  .kb-overview-dashboard {
+    background-attachment: scroll !important;
+    background-position: center top !important;
+  }
+
+  .site-shell.is-admin-route .admin-route-content:has(.admin-page-header.is-event-checkin-header) {
+    background-attachment: scroll !important;
+  }
+
+  .site-shell.is-admin-route .admin-route-content {
+    background-attachment: scroll !important;
+  }
+
+  .site-shell.is-admin-route .admin-page-header {
+    min-height: 116px;
+  }
+}

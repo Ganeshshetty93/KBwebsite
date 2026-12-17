@@ -4,6 +4,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import App from './App.jsx';
 import './styles.css';
 import './admin-header-final.css';
+import './profile-picker-final.css';
+import './dashboard-background-final.css';
+import './responsive-final.css';
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import PageLoader from './components/PageLoader.jsx';
 
