@@ -1,0 +1,415 @@
+/* Loaded after every legacy stylesheet: profile picker visibility and artwork. */
+.member-profile-shell,
+.member-profile-content,
+.member-profile-form,
+.member-profile-page .profile-collapse,
+.member-profile-page .profile-collapse-body {
+  overflow: visible !important;
+}
+
+.member-profile-page .member-profile-form:has(.kb-date-picker:has(.kb-month-popover)),
+.member-profile-page .kb-date-picker:has(.kb-date-popover) {
+  position: relative !important;
+  z-index: 2147483000 !important;
+}
+
+.member-profile-page .kb-date-popover {
+  z-index: 2147483647 !important;
+}
+
+.member-profile-page .kb-date-picker .kb-month-popover {
+  top: auto !important;
+  right: auto !important;
+  bottom: calc(100% + 10px) !important;
+  left: 0 !important;
+}
+
+/* The calendar intentionally uses no palace/image artwork. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before {
+  display: block !important;
+  z-index: 0 !important;
+  height: 63px !important;
+  background-image: radial-gradient(ellipse at 5% 6%, #e60018 0 14%, transparent 15%), linear-gradient(168deg, #e60018 0 8%, #f9bf20 9% 17%, #fff9e7 18% 100%) !important;
+  background-position: initial !important;
+  background-repeat: no-repeat !important;
+  background-size: auto !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after {
+  display: block !important;
+  z-index: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  height: 18px !important;
+  background-image: linear-gradient(171deg, transparent 0 21%, #f9bf20 22% 40%, #e60018 41% 58%, #f9bf20 59% 76%, #006146 77% 100%) !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head {
+  background-image: none !important;
+  background-color: transparent !important;
+}
+
+/* Date fields use the normal light form treatment, not a solid green fill. */
+#root .kb-date-picker .kb-date-trigger,
+#root .child-inline-form .kb-date-picker .kb-date-trigger {
+  color: #455550 !important;
+  border: 1px solid #d8ddd7 !important;
+  background: #fffdf8 !important;
+  box-shadow: inset 0 1px 2px rgba(7, 63, 60, .03) !important;
+}
+
+#root .kb-date-picker .kb-date-trigger:hover,
+#root .kb-date-picker .kb-date-trigger:focus-visible {
+  color: #46534f !important;
+  border-color: #bfc8c3 !important;
+  background: #ffffff !important;
+}
+
+#root .kb-date-picker .kb-date-trigger svg {
+  color: #6d7a75 !important;
+}
+
+#root .kb-date-picker .kb-date-trigger[aria-expanded="true"] {
+  color: #46534f !important;
+  border-color: #bfc8c3 !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(110, 122, 117, .1) !important;
+}
+
+/* Karnataka map and Vidhana Soudha details for the calendar artwork. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before {
+  background-image:
+    url('/assets/profile-palace-line.png'),
+    radial-gradient(ellipse at 5% 6%, #e60018 0 14%, transparent 15%),
+    linear-gradient(168deg, #e60018 0 8%, #f9bf20 9% 17%, #fff9e7 18% 100%) !important;
+  background-position: right 9px bottom 1px, left top, center !important;
+  background-repeat: no-repeat !important;
+  background-size: auto 51px, auto, auto !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head {
+  isolation: isolate;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 8px;
+  left: 45px;
+  width: 27px;
+  height: 38px;
+  pointer-events: none;
+  opacity: 1;
+  background: linear-gradient(145deg, #e60018 0 34%, #f9bf20 35% 67%, #006146 68% 100%);
+  clip-path: polygon(37% 0, 64% 8%, 75% 24%, 99% 36%, 85% 56%, 94% 74%, 67% 94%, 42% 100%, 26% 82%, 3% 72%, 13% 48%, 0 25%, 23% 14%);
+  filter: drop-shadow(0 1px 1px rgba(94, 58, 5, .22));
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Month/year pickers use the identical Karnataka calendar treatment. */
+#root .kb-date-picker .kb-month-popover {
+  isolation: isolate !important;
+  overflow: hidden !important;
+  border: 2px solid #fffdf6 !important;
+  border-radius: 18px !important;
+  background: linear-gradient(135deg, #fffdf5, #fff3d0) !important;
+  box-shadow: 0 12px 28px rgba(38, 54, 35, .22) !important;
+}
+
+#root .kb-date-picker .kb-month-popover::before,
+#root .kb-date-picker .kb-month-popover::after {
+  content: '' !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+
+#root .kb-date-picker .kb-month-popover::before {
+  top: 0 !important;
+  right: 0 !important;
+  left: 0 !important;
+  height: 58px !important;
+  background-image: url('/assets/profile-palace-line.png'), linear-gradient(168deg, #e60018 0 8%, #f9bf20 9% 17%, #fff9e7 18% 100%) !important;
+  background-position: right 9px bottom 1px, center !important;
+  background-repeat: no-repeat !important;
+  background-size: auto 47px, auto !important;
+}
+
+#root .kb-date-picker .kb-month-popover::after {
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  height: 18px !important;
+  background: linear-gradient(171deg, transparent 0 21%, #f9bf20 22% 40%, #e60018 41% 58%, #f9bf20 59% 76%, #006146 77% 100%) !important;
+}
+
+#root .kb-date-picker .kb-month-popover > * {
+  position: relative;
+  z-index: 1;
+}
+
+#root .kb-date-picker .kb-month-popover .kb-date-popover-head {
+  isolation: isolate;
+  background: transparent !important;
+}
+
+#root .kb-date-picker .kb-month-popover .kb-date-popover-head::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 8px;
+  left: 45px;
+  width: 27px;
+  height: 38px;
+  pointer-events: none;
+  background: linear-gradient(145deg, #e60018 0 34%, #f9bf20 35% 67%, #006146 68% 100%);
+  clip-path: polygon(37% 0, 64% 8%, 75% 24%, 99% 36%, 85% 56%, 94% 74%, 67% 94%, 42% 100%, 26% 82%, 3% 72%, 13% 48%, 0 25%, 23% 14%);
+}
+
+#root .kb-date-picker .kb-month-popover .kb-date-popover-head > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shared generated Karnataka artwork: map at left and Vidhana Soudha at right. */
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before,
+#root .kb-date-picker .kb-month-popover::before {
+  background: url('/assets/date-picker/karnataka-calendar-artwork.png') center top / 100% auto no-repeat !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after,
+#root .kb-date-picker .kb-month-popover::after {
+  background: url('/assets/date-picker/karnataka-calendar-artwork.png') center bottom / 100% auto no-repeat !important;
+}
+
+#root .kb-date-picker .kb-date-popover:not(.kb-month-popover) .kb-date-popover-head::before,
+#root .kb-date-picker .kb-month-popover .kb-date-popover-head::before {
+  display: none !important;
+}
+
+/* Calendars inside admin dialogs must never be clipped by the scrolling modal.
+   Centre the open picker in the viewport and use the shared Karnataka artwork
+   for exactly the same theme used by all other date fields. */
+.popup-backdrop:has(.kb-date-picker .kb-date-popover),
+.popup-backdrop:has(.kb-date-picker .kb-date-popover) > .popup-panel {
+  overflow: visible !important;
+}
+
+.popup-backdrop .kb-date-picker:has(.kb-date-popover) {
+  position: relative !important;
+  z-index: 2147483000 !important;
+}
+
+/* In forms, a date field is a normal form control until it is opened. */
+.popup-backdrop .kb-date-picker .kb-date-trigger {
+  min-height: 38px !important;
+  border: 1px solid #b9cae8 !important;
+  border-radius: 4px !important;
+  padding: 0 12px !important;
+  color: #243d72 !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  font-size: .88rem !important;
+  font-weight: 600 !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-trigger:hover,
+.popup-backdrop .kb-date-picker .kb-date-trigger:focus-visible,
+.popup-backdrop .kb-date-picker .kb-date-trigger[aria-expanded="true"] {
+  border-color: #91acd9 !important;
+  color: #243d72 !important;
+  background: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(65, 111, 190, .12) !important;
+  transform: none !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-trigger svg {
+  color: #0d7562 !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-popover {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  top: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 50% !important;
+  width: min(348px, calc(100vw - 24px)) !important;
+  max-height: calc(100dvh - 24px) !important;
+  transform: translate(-50%, -50%) !important;
+  overflow: auto !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-popover:not(.kb-month-popover),
+.popup-backdrop .kb-date-picker .kb-month-popover {
+  isolation: isolate !important;
+  border: 2px solid rgba(255, 255, 255, .92) !important;
+  border-radius: 22px !important;
+  padding: 0 16px 18px !important;
+  color: #07533d !important;
+  background: #fff9e7 !important;
+  box-shadow: 0 24px 58px rgba(13, 51, 40, .34) !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-popover:not(.kb-month-popover)::before,
+.popup-backdrop .kb-date-picker .kb-month-popover::before {
+  content: '' !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: 0 !important;
+  height: 82px !important;
+  pointer-events: none !important;
+  background: url('/assets/date-picker/karnataka-calendar-artwork.png') center top / 100% auto no-repeat !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-popover:not(.kb-month-popover)::after,
+.popup-backdrop .kb-date-picker .kb-month-popover::after {
+  content: '' !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  height: 20px !important;
+  pointer-events: none !important;
+  background: url('/assets/date-picker/karnataka-calendar-artwork.png') center bottom / 100% auto no-repeat !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-popover > * {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-popover-head {
+  min-height: 82px !important;
+  margin: 0 -16px 10px !important;
+  padding: 20px 16px 10px !important;
+  background: transparent !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-popover-head strong,
+.popup-backdrop .kb-date-picker .kb-date-popover-head .kb-year-switch {
+  color: #07533d !important;
+  font-size: 1.05rem !important;
+  font-weight: 900 !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-popover-head button:not(.kb-year-switch) {
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  color: #fffdf4 !important;
+  background: #075b42 !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-weekdays {
+  gap: 6px !important;
+  margin-bottom: 8px !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-weekdays span {
+  color: #07533d !important;
+  font-size: .8rem !important;
+  font-weight: 900 !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-grid {
+  gap: 6px !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-grid button {
+  min-height: 42px !important;
+  border: 1px solid rgba(214, 185, 106, .36) !important;
+  border-radius: 12px !important;
+  color: #07533d !important;
+  background: rgba(255, 255, 255, .62) !important;
+  font-size: .92rem !important;
+  font-weight: 850 !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-grid button.is-muted {
+  color: #9ca8a2 !important;
+  background: #f3ede0 !important;
+}
+
+.popup-backdrop .kb-date-picker .kb-date-grid button.is-selected {
+  color: #fffdf4 !important;
+  border-color: #e3ae19 !important;
+  background: #075b42 !important;
+}
+
+/* Reuse the Karnataka heritage scene as the Profile page backdrop. */
+.member-profile-page {
+  min-height: 100%;
+  padding: 0 0 28px !important;
+  background: #fff9e6 !important;
+}
+
+.member-profile-page .member-profile-shell {
+  min-height: 100%;
+  background: url('/assets/dashboard/karnataka-heritage-dashboard-background.png') center / cover fixed !important;
+  background-blend-mode: normal !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+/* A standalone Profile header, matching Event check-in without changing the
+   existing tabs, account form, or profile-card layout below it. */
+.member-profile-page > .profile-account-hero {
+  display: flex !important;
+  align-items: center;
+  min-height: 132px;
+  /* Matches the breathing room above Event check-in's header. */
+  margin: 22px clamp(16px, 3vw, 30px) 18px !important;
+  border-radius: 14px !important;
+  padding: 24px 30px !important;
+  color: #fffdf5 !important;
+  background:
+    linear-gradient(90deg, rgba(0, 48, 37, .97) 0%, rgba(0, 58, 43, .9) 43%, rgba(0, 68, 48, .35) 72%, rgba(0, 68, 48, .06) 100%),
+    url('/assets/dashboard/event-checkin-heritage-background.png') center 40% / cover no-repeat !important;
+}
+
+.member-profile-page > .profile-account-hero :is(h1, p) {
+  color: #fffdf5 !important;
+}
+
+.member-profile-page > .profile-account-hero h1 {
+  margin: 0 0 7px !important;
+}
+
+.member-profile-page > .profile-account-hero p {
+  margin: 0 !important;
+}
+
+.site-shell.is-admin-route .admin-route-content:has(.member-profile-page) {
+  padding: 0 !important;
+  background: #fff9e6 !important;
+}
+
+@media (max-width: 760px) {
+  .member-profile-page {
+    background-attachment: scroll !important;
+  }
+
+  .member-profile-page .member-profile-shell {
+    background-attachment: scroll !important;
+    background-position: center top !important;
+  }
+
+  .member-profile-page > .profile-account-hero {
+    min-height: 116px;
+    margin: 16px 14px 18px !important;
+    padding: 20px 18px !important;
+  }
+}

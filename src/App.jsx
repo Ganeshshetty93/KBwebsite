@@ -1,5 +1,5 @@
 import { Outlet, NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
-import { BellRing, Camera, CheckCircle2, ChevronDown, ClipboardCheck, Gauge, Globe2, HeartHandshake, Home, LogIn, LogOut, Mail, Megaphone, Menu, MessagesSquare, Play, Search, UserCircle, X } from 'lucide-react';
+import { BellRing, CalendarDays, Camera, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, Gauge, Globe2, GraduationCap, HeartHandshake, Home, Info, LogIn, LogOut, Mail, Megaphone, Menu, MessagesSquare, Pause, Phone, Play, Search, UserCircle, UsersRound, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from './context/LanguageContext.jsx';
@@ -8,14 +8,44 @@ import { apiAdminDashboard, apiReadRecords, apiReadSiteSetting, apiSubscribeNews
 import PageLoader from './components/PageLoader.jsx';
 
 const nav = [
-  ['navAbout', '/about'],
-  ['navClasses', '/classes'],
-  ['navPaata', '/kannada-shaale'],
-  ['navEvents', '/events'],
-  ['navVolunteer', '/volunteer'],
-  ['navDonate', '/donate'],
-  ['navContact', '/contact']
+  ['navAbout', '/about', Info],
+  ['navClasses', '/classes', GraduationCap],
+  ['navEvents', '/events', CalendarDays],
+  ['navVolunteer', '/volunteer', UsersRound],
+  ['navDonate', '/donate', HeartHandshake],
+  ['navContact', '/contact', Phone]
 ];
+
+const defaultAnnouncements = [
+  {
+    localId: 'seed-paata-registration',
+    text: 'Paata Shaale class registrations are open. Explore the available levels and register today.',
+    ctaText: 'Register today',
+    ctaUrl: '/kannada-shaale',
+    enabled: 'Yes'
+  },
+  {
+    localId: 'seed-volunteer-community',
+    text: 'Volunteer with Kannada Bharati and share your time and skills with our community.',
+    ctaText: 'Volunteer with us',
+    ctaUrl: '/volunteer',
+    enabled: 'Yes'
+  },
+  {
+    localId: 'seed-community-events',
+    text: 'Discover upcoming Kannada Bharati cultural events and community programs.',
+    ctaText: 'Explore events',
+    ctaUrl: '/events',
+    enabled: 'Yes'
+  }
+];
+
+function announcementsOrDefault(records) {
+  const current = Array.isArray(records) ? records : [];
+  const presentIds = new Set(current.map((item) => item.localId || item.local_id || item.id).filter(Boolean));
+  const missingDefaults = defaultAnnouncements.filter((item) => !presentIds.has(item.localId));
+  return [...current, ...missingDefaults];
+}
 
 const adminPageTitles = {
   '/admin': 'Dashboard',
@@ -35,6 +65,11 @@ const adminPageTitles = {
   '/admin/role-access': 'Roles & Access',
   '/admin/classes': 'Classes',
   '/admin/events': 'Content & Settings',
+  '/admin/event-settings': 'Event Settings',
+  '/admin/event-hero': 'Page Hero Photos',
+  '/admin/announcements': 'Announcements',
+  '/admin/about': 'About Us Content',
+  '/admin/paata-teachers': 'Paata Shaale Teachers',
   '/admin/teacher-allotments': 'Teacher Allotment',
   '/admin/fundraising': 'Fund Raising',
   '/admin/donations': 'Donations',
@@ -65,18 +100,44 @@ function dateOnly(value) {
   return value ? String(value).slice(0, 10) : '';
 }
 
+function announcementAge(value) {
+  const createdOn = new Date(value || '').getTime();
+  if (!Number.isFinite(createdOn)) return 'New today';
+  const elapsedDays = Math.max(0, Math.floor((Date.now() - createdOn) / 86_400_000));
+  if (elapsedDays === 0) return 'Today';
+  return elapsedDays === 1 ? '1 day ago' : `${elapsedDays} days ago`;
+}
+
+function fieldPlaceholder(field) {
+  const label = field.closest('label') || (field.id ? document.querySelector(`label[for="${CSS.escape(field.id)}"]`) : null);
+  const directText = label
+    ? [...label.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent)
+      .join(' ')
+    : '';
+  const labelText = directText || label?.querySelector('span, strong')?.textContent || '';
+  const cleaned = labelText.replace(/\*/g, '').replace(/\([^)]*\)/g, '').trim();
+  if (cleaned) return `Enter ${cleaned.charAt(0).toLowerCase()}${cleaned.slice(1)}`;
+
+  const name = String(field.name || '').replace(/([A-Z])/g, ' $1').replace(/[_-]/g, ' ').trim();
+  return name ? `Enter ${name.toLowerCase()}` : 'Enter value';
+}
+
 export default function App() {
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileMenuPosition, setProfileMenuPosition] = useState(null);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [announcementIndex, setAnnouncementIndex] = useState(0);
+  const [announcementsPaused, setAnnouncementsPaused] = useState(false);
   const [adminSearch, setAdminSearch] = useState('');
   const [user, setUser] = useState(() => getCurrentUser());
   const [memberProfile, setMemberProfile] = useState(() => {
     const current = getCurrentUser();
     return current?.email ? readJson(`kb-member-profile-${current.email.toLowerCase()}`, {}) : {};
   });
-  const [announcements, setAnnouncements] = useState(() => readJson('kb-announcement-submissions', []));
+  const [announcements, setAnnouncements] = useState(() => announcementsOrDefault(readJson('kb-announcement-submissions', [])));
   const [notificationActivity, setNotificationActivity] = useState(() => ({
     registrations: readJson('kb-registration-submissions', []),
     volunteers: readJson('kb-volunteer-submissions', []),
@@ -91,6 +152,21 @@ export default function App() {
   const location = useLocation();
   const profileButtonRef = useRef(null);
   const profileDropdownRef = useRef(null);
+
+  useEffect(() => {
+    const eligibleTypes = new Set(['', 'text', 'email', 'tel', 'number', 'password', 'search', 'url']);
+    const applyPlaceholders = () => {
+      document.querySelectorAll('input, textarea').forEach((field) => {
+        if (field.placeholder || field.disabled || field.tagName === 'INPUT' && !eligibleTypes.has(field.type)) return;
+        field.placeholder = field.tagName === 'TEXTAREA' ? 'Enter details' : fieldPlaceholder(field);
+      });
+    };
+
+    applyPlaceholders();
+    const observer = new MutationObserver(applyPlaceholders);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!profileOpen) {
@@ -195,8 +271,9 @@ export default function App() {
     apiReadRecords('kb-announcement-submissions')
       .then((records) => {
         if (!ignore) {
-          writeJson('kb-announcement-submissions', records);
-          setAnnouncements(records);
+          const nextAnnouncements = announcementsOrDefault(records);
+          writeJson('kb-announcement-submissions', nextAnnouncements);
+          setAnnouncements(nextAnnouncements);
         }
       })
       .catch(() => {});
@@ -279,6 +356,24 @@ export default function App() {
     return enabled && starts && ends;
   });
   const announcementKey = (item, index = 0) => String(item.id || item.createdAt || item.startOn || item.text || index);
+  const visibleAnnouncement = activeAnnouncements.length > 0
+    ? activeAnnouncements[announcementIndex % activeAnnouncements.length]
+    : null;
+  const nextAnnouncement = activeAnnouncements.length > 1
+    ? activeAnnouncements[(announcementIndex + 1) % activeAnnouncements.length]
+    : null;
+
+  useEffect(() => {
+    setAnnouncementIndex((current) => activeAnnouncements.length > 0 ? current % activeAnnouncements.length : 0);
+  }, [activeAnnouncements.length]);
+
+  useEffect(() => {
+    if (announcementsPaused || activeAnnouncements.length < 2) return undefined;
+    const rotation = window.setInterval(() => {
+      setAnnouncementIndex((current) => (current + 1) % activeAnnouncements.length);
+    }, 7000);
+    return () => window.clearInterval(rotation);
+  }, [activeAnnouncements.length, announcementsPaused]);
 
   const currentEmail = String(user?.email || '').trim().toLowerCase();
   const userRoleText = [user?.role, ...(Array.isArray(user?.roles) ? user.roles : [])].filter(Boolean).join(' ');
@@ -353,6 +448,7 @@ export default function App() {
   }
 
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const isHomeRoute = location.pathname === '/';
   const showSiteMessage = !isAdminRoute && isEnabledValue(siteMessage.enabled) && siteMessage.title && siteMessage.message;
   const adminInitials = [
     memberProfile.firstName || user?.firstName || user?.name?.split(' ')?.[0],
@@ -431,8 +527,12 @@ export default function App() {
   );
 
   return (
-    <div className={isAdminRoute ? 'site-shell is-admin-route' : 'site-shell'}>
-      <PageLoader active={routeLoading} />
+    <div className={`${isAdminRoute ? 'site-shell is-admin-route' : 'site-shell'}${isHomeRoute ? ' is-home-route' : ''}`}>
+      <PageLoader
+        active={routeLoading}
+        variant={isAdminRoute ? 'dashboard' : 'default'}
+        label={isAdminRoute ? `Loading ${adminPageTitle}...` : 'Loading Kannada Bharati'}
+      />
       <header className={isAdminRoute ? 'site-header admin-site-header' : 'site-header'}>
         {isAdminRoute && (
           <Link className="admin-mobile-brand" to="/" aria-label="Kannada Bharati website">
@@ -480,14 +580,14 @@ export default function App() {
               <Home size={16} /> <span>{t('navHome')}</span>
             </NavLink>
           )}
-          {nav.map(([label, href]) => (
+          {nav.map(([label, href, Icon]) => (
             <NavLink
               key={href}
               to={href}
               className={({ isActive }) => `${href === '/donate' ? 'nav-donate' : ''}${isActive ? ' active' : ''}`.trim() || undefined}
               onClick={() => setOpen(false)}
             >
-              {href === '/donate' && <HeartHandshake size={17} />}
+              <Icon size={17} aria-hidden="true" />
               {t(label)}
             </NavLink>
           ))}
@@ -549,21 +649,37 @@ export default function App() {
         {!isAdminRoute && profileMenu}
       </header>
 
-      {!isAdminRoute && activeAnnouncements.length > 0 && (
+      {!isAdminRoute && visibleAnnouncement && (
         <section className="announcement-strip" aria-label="Kannada Bharati announcements">
           <div className="announcement-viewport">
-            <div className="announcement-track">
-              {[...activeAnnouncements, ...activeAnnouncements].map((item, index) => {
-                const duplicate = index >= activeAnnouncements.length;
-                return (
-                  <article className="announcement-card" key={`${item.id || item.text}-${index}`} aria-hidden={duplicate}>
-                    <span className="announcement-kicker"><Megaphone size={16} /> Update</span>
-                    <strong>{item.text}</strong>
-                    {item.ctaUrl && <Link to={getAnnouncementHref(item)} tabIndex={duplicate ? -1 : 0}>{item.ctaText || 'Learn more'}</Link>}
-                  </article>
-                );
-              })}
-            </div>
+            <article className="announcement-card" key={announcementKey(visibleAnnouncement, announcementIndex)}>
+              <span className="announcement-kicker"><Megaphone size={18} /> Announcements</span>
+              <span className="announcement-new">New</span>
+              {visibleAnnouncement.ctaUrl ? (
+                <Link className="announcement-message-link" to={getAnnouncementHref(visibleAnnouncement)}>
+                  {visibleAnnouncement.text}
+                </Link>
+              ) : <strong>{visibleAnnouncement.text}</strong>}
+              {nextAnnouncement && (
+                nextAnnouncement.ctaUrl ? (
+                  <Link className="announcement-next-link" to={getAnnouncementHref(nextAnnouncement)}>
+                    {nextAnnouncement.text}
+                  </Link>
+                ) : <span className="announcement-next-link">{nextAnnouncement.text}</span>
+              )}
+              <span className="announcement-age"><CalendarDays size={15} /> {announcementAge(visibleAnnouncement.createdAt || visibleAnnouncement.startOn)}</span>
+              <span className="announcement-controls" aria-label="Announcement controls">
+                <button type="button" aria-label="Previous announcement" onClick={() => setAnnouncementIndex((current) => (current - 1 + activeAnnouncements.length) % activeAnnouncements.length)}>
+                  <ChevronLeft size={18} />
+                </button>
+                <button type="button" aria-label={announcementsPaused ? 'Resume announcements' : 'Pause announcements'} onClick={() => setAnnouncementsPaused((paused) => !paused)}>
+                  {announcementsPaused ? <Play size={15} fill="currentColor" /> : <Pause size={15} fill="currentColor" />}
+                </button>
+                <button type="button" aria-label="Next announcement" onClick={() => setAnnouncementIndex((current) => (current + 1) % activeAnnouncements.length)}>
+                  <ChevronRight size={18} />
+                </button>
+              </span>
+            </article>
           </div>
         </section>
       )}

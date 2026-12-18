@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Images, Loader2, MapPin, ReceiptText, UsersRound, X } from 'lucide-react';
+import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Images, Info, Loader2, MapPin, Minus, Music2, Plus, ReceiptText, UsersRound, Utensils, X } from 'lucide-react';
 import EventHeroCarousel from '../components/EventHeroCarousel.jsx';
 import ModalTitle from '../components/ModalTitle.jsx';
 import { events } from '../data/siteData.js';
@@ -38,6 +38,15 @@ function eventPriceOptions(event) {
     label: item.label || item.name || item.title || `Option ${index + 1}`,
     amount: Number(item.amount || item.price || 0)
   }));
+}
+
+function eventProgrammeDetails(event) {
+  const registration = event?.registrationInfo || event?.registration_info || {};
+  return registration.eventDetails || registration.event_details || {};
+}
+
+function programmeLines(value) {
+  return String(value || '').split('\n').map((item) => item.trim()).filter(Boolean);
 }
 
 function priceSelectionKeys(value) {
@@ -96,7 +105,21 @@ export default function Events() {
     return () => { ignore = true; };
   }, []);
 
-  const allEvents = (dbEvents.length ? dbEvents : events).filter((event) => event.enabled !== false);
+  // Database events are additions or updates, not a replacement for the
+  // curated public catalogue. Merge by stable event id / URL key / title so
+  // newly created events and supplied featured events remain visible together.
+  const eventKey = (event) => String(event.eventId || event.id || event.urlKey || event.title || '').trim().toLowerCase();
+  const eventMap = new Map(events.map((event) => [eventKey(event), event]));
+  dbEvents.forEach((event) => {
+    const key = eventKey(event);
+    eventMap.set(key, { ...(eventMap.get(key) || {}), ...event });
+  });
+  // The Makara Sankranti draft was removed from the public events list.
+  // Keep the user-facing page on the existing event catalogue and memories.
+  const hiddenPublicEvents = new Set(['makara-sankranti-republic-day-2027']);
+  const allEvents = [...eventMap.values()].filter((event) => (
+    event.enabled !== false && !hiddenPublicEvents.has(eventKey(event))
+  ));
   const [featuredEvent, ...upcomingEvents] = allEvents;
   const uploadedPastPhotos = allEvents.filter((event) => event.photo).map((event) => ({
     title: event.title,
@@ -305,14 +328,14 @@ export default function Events() {
             <div className="featured-event-copy">
               <span className="featured-event-date"><CalendarDays size={16} /> {featuredEvent.month}</span>
               <h2>{featuredEvent.title}</h2>
-              <p className="featured-event-kannada">{featuredEvent.kannadaTitle || 'ಕನ್ನಡ ಸಂಸ್ಕೃತಿಯ ಸಂಭ್ರಮ'}</p>
+              <p className="featured-event-kannada">{eventProgrammeDetails(featuredEvent).kannadaTitle || featuredEvent.kannadaTitle || 'ಕನ್ನಡ ಸಂಸ್ಕೃತಿಯ ಸಂಭ್ರಮ'}</p>
               <p>{featuredEvent.body}</p>
               <div className="featured-event-meta" aria-label="Event information">
                 {featuredEvent.location && <span><MapPin size={19} /> {featuredEvent.location}</span>}
                 {(featuredEvent.time || featuredEvent.startTime || featuredEvent.schedule) && <span><Clock3 size={19} /> {featuredEvent.time || featuredEvent.startTime || featuredEvent.schedule}</span>}
               </div>
               <button className="featured-event-register" type="button" disabled={!eventRegistrationOpen(featuredEvent)} onClick={() => openRegistration(featuredEvent)}>
-                {eventRegistrationOpen(featuredEvent) ? <><span>{tr('Register now')}</span><CalendarDays size={19} /></> : <><span>{tr('Registration closed')}</span><CheckCircle2 size={19} /></>}
+                {eventRegistrationOpen(featuredEvent) ? <><span>{tr(eventProgrammeDetails(featuredEvent).registrationCta || 'Register now')}</span><CalendarDays size={19} /></> : <><span>{tr('Registration closed')}</span><CheckCircle2 size={19} /></>}
               </button>
             </div>
           </article>
@@ -385,23 +408,43 @@ export default function Events() {
       {eventMessage && <p className="success floating-payment-message">{eventMessage}</p>}
       {registeringEvent && (
         <div className="popup-backdrop" role="presentation">
-          <form className="popup-panel class-detail-popup" onSubmit={handleEventRegistration} role="dialog" aria-modal="true" aria-label={`${registeringEvent.title} registration`}>
+          <form className="popup-panel class-detail-popup event-registration-popup" onSubmit={handleEventRegistration} role="dialog" aria-modal="true" aria-label={`${registeringEvent.title} registration`}>
             <button className="popup-close" type="button" aria-label="Close registration" onClick={() => setRegisteringEvent(null)}><X size={20} /></button>
-            <div className="registration-stepper">
+            <div className="registration-stepper" role="tablist" aria-label="Registration steps">
               {['Details', 'Pricing', 'Review'].map((label, index) => (
-                <span key={label} className={registrationStep >= index + 1 ? 'is-active' : ''}>{index + 1}. {tr(label)}</span>
+                <button key={label} type="button" role="tab" aria-selected={registrationStep === index + 1} className={registrationStep === index + 1 ? 'is-active' : ''} onClick={() => index + 1 <= registrationStep && setRegistrationStep(index + 1)}>
+                  <b>{index + 1}</b>{tr(label)}
+                </button>
               ))}
             </div>
-            <div className="event-registration-heading">
-              <span>{tr(user ? 'Member registration' : 'Guest registration')}</span>
-              <ModalTitle matchText="Event registration">{registeringEvent.title}</ModalTitle>
-              <p>{registeringEvent.body}</p>
-            </div>
-            {registrationStep === 1 && (
-              <section className="event-registration-step">
+            <div className="event-registration-modal-layout">
+              <aside className="event-registration-story">
+                <div className="event-registration-brand"><span>ಕನ್ನಡ ಭಾರತಿ</span><strong>Kannada Bharathi</strong></div>
+                <div className="event-registration-heading">
+                  <span>{tr(user ? 'Member registration' : 'Guest registration')}</span>
+                  <ModalTitle matchText="Event registration">{registeringEvent.title}</ModalTitle>
+                  <p>{registeringEvent.body}</p>
+                </div>
+                {(() => {
+                  const details = eventProgrammeDetails(registeringEvent);
+                  return <>
+                    {details.invitationMessage && <p className="event-registration-invitation">{details.invitationMessage}</p>}
+                    <div className="event-registration-info-grid">
+                      <article><CalendarDays /><span><strong>Event date</strong>{details.eventTimeLabel || registeringEvent.time || 'Date to be announced'}</span></article>
+                      <article><MapPin /><span><strong>Venue</strong>{details.venueLabel || registeringEvent.location || 'Venue to be announced'}</span></article>
+                      {details.mealDetails && <article><Utensils /><span><strong>{details.lunchTime ? `Lunch · ${details.lunchTime}` : 'Lunch'}</strong>{details.mealDetails}</span></article>}
+                      {details.culturalProgram && <article><Music2 /><span><strong>{details.culturalTime ? `Cultural programme · ${details.culturalTime}` : 'Cultural programme'}</strong>{details.culturalProgram}</span></article>}
+                    </div>
+                  </>;
+                })()}
+              </aside>
+              <section className="event-registration-form-card">
+                <div className="event-registration-card-title"><UsersRound size={26} /> <strong>Event Registration</strong></div>
+                {registrationStep === 1 && (
+                  <section className="event-registration-step">
                 {user && availableMembers.length > 0 ? (
                   <>
-                    <label>Register as
+                    <label>Member <em>*</em>
                       <select name="memberName" required>
                         {availableMembers.map((member) => <option key={member.label} value={member.name}>{member.label}</option>)}
                       </select>
@@ -412,21 +455,26 @@ export default function Events() {
                   <>
                     <input type="hidden" name="registrationMode" value="guest" />
                     <div className="form-two">
-                      <label>Name <input name="name" required /></label>
-                      <label>Email <input name="email" type="email" required /></label>
+                      <label>Name <em>*</em><input name="name" required placeholder="Your full name" /></label>
+                      <label>Email <em>*</em><input name="email" type="email" required placeholder="you@example.com" /></label>
                     </div>
-                    <label>Phone <input name="phone" type="tel" /></label>
+                    <label>Phone <input name="phone" type="tel" placeholder="Phone number" /></label>
                   </>
                 )}
-                <div className="form-three">
-                  <label>Adults <input name="adults" type="number" min="0" defaultValue="1" /></label>
-                  <label>Kids 6-12 <input name="kids" type="number" min="0" defaultValue="0" /></label>
-                  <label>Kids 5 below <input name="youngKids" type="number" min="0" defaultValue="0" /></label>
-                </div>
-              </section>
-            )}
-            {registrationStep === 2 && (
-              <section className="event-registration-step">
+                  <label className="attendee-count">Attendee count <em>*</em>
+                    <span><button type="button" aria-label="Decrease attendees" onClick={(event) => event.currentTarget.parentElement.querySelector('input')?.stepDown()}><Minus size={18} /></button><input name="adults" type="number" min="1" defaultValue="1" /><button type="button" aria-label="Increase attendees" onClick={(event) => event.currentTarget.parentElement.querySelector('input')?.stepUp()}><Plus size={18} /></button></span>
+                  </label>
+                  <div className="form-two compact-event-counts">
+                    <label>Kids 6–12 <input name="kids" type="number" min="0" defaultValue="0" /></label>
+                    <label>Kids 5 and below <input name="youngKids" type="number" min="0" defaultValue="0" /></label>
+                  </div>
+                  <fieldset className="event-register-for"><legend>Register for <em>*</em></legend><label><input type="radio" name="programmeChoice" value="event" defaultChecked /> Event only</label><label><input type="radio" name="programmeChoice" value="cultural" /> Cultural programme + event</label></fieldset>
+                  <label>Special request <small>(Optional)</small><textarea name="specialRequest" maxLength="200" placeholder="Any special request…" /></label>
+                  <p className="event-registration-seat-note"><Info size={19} /> Seats are limited. Please register early to secure your spot.</p>
+                  </section>
+                )}
+                {registrationStep === 2 && (
+                  <section className="event-registration-step">
                 {(registeringEvent.rsvp || registeringEvent.rsvp === true) && (
                   <label>RSVP
                     <select name="rsvp" defaultValue="Yes">
@@ -457,23 +505,26 @@ export default function Events() {
                 ) : (
                   <p className="notice-box">Base payment amount: ${eventAmount(registeringEvent).toFixed(2)}</p>
                 )}
-              </section>
-            )}
-            {registrationStep === 3 && (
-              <section className="event-registration-review">
+                  </section>
+                )}
+                {registrationStep === 3 && (
+                  <section className="event-registration-review">
                 <article><UsersRound size={20} /><span>{tr('Registrant')}</span><strong>{eventDraft?.familyMember || tr('Ready to submit')}</strong></article>
                 <article><ReceiptText size={20} /><span>{tr('Total members')}</span><strong>{eventDraft?.totalMembers || 1}</strong></article>
                 <article><CheckCircle2 size={20} /><span>{tr('Amount')}</span><strong>${Number(eventDraft?.amount || eventAmount(registeringEvent)).toFixed(2)}</strong></article>
+                  </section>
+                )}
+                {eventError && <p className="form-error">{eventError}</p>}
+                {eventSaved && <p className="success">Registration submitted. {Number(eventDraft?.amount || 0) > 0 ? 'Opening payment...' : 'No payment is required.'}</p>}
+                <div className="event-registration-actions">
+                  {registrationStep > 1 && <button className="button secondary-dark" type="button" onClick={() => setRegistrationStep((step) => step - 1)}>{tr('Back')}</button>}
+                  {registrationStep === 1 && <button className="button secondary-dark event-registration-cancel" type="button" onClick={() => setRegisteringEvent(null)}>Cancel</button>}
+                  <button className="button primary submit-with-loader" type="submit" disabled={eventSubmitting}>
+                    {eventSubmitting && <Loader2 className="spin-icon" size={17} aria-hidden="true" />}
+                    {eventSubmitting ? tr('Saving...') : tr(registrationStep < 3 ? 'Continue' : Number(eventDraft?.amount || eventAmount(registeringEvent)) > 0 ? 'Save & Pay' : 'Register now')}
+                  </button>
+                </div>
               </section>
-            )}
-            {eventError && <p className="form-error">{eventError}</p>}
-            {eventSaved && <p className="success">Registration submitted. {Number(eventDraft?.amount || 0) > 0 ? 'Opening payment...' : 'No payment is required.'}</p>}
-            <div className="event-registration-actions">
-              {registrationStep > 1 && <button className="button secondary-dark" type="button" onClick={() => setRegistrationStep((step) => step - 1)}>{tr('Back')}</button>}
-              <button className="button primary submit-with-loader" type="submit" disabled={eventSubmitting}>
-                {eventSubmitting && <Loader2 className="spin-icon" size={17} aria-hidden="true" />}
-                {eventSubmitting ? tr('Saving...') : tr(registrationStep < 3 ? 'Continue' : Number(eventDraft?.amount || eventAmount(registeringEvent)) > 0 ? 'Save & Pay' : 'Submit Registration')}
-              </button>
             </div>
           </form>
         </div>

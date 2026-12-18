@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
-import { Camera, CheckCircle2, Loader2, ReceiptText, Plus, Trash2, X, UserRound, Lock, ListChecks, MapPin, UsersRound } from 'lucide-react';
+import { Camera, CheckCircle2, Loader2, ReceiptText, Plus, Trash2, X, UserRound, Lock, ListChecks, MapPin, UsersRound, CalendarDays, GraduationCap, BadgeDollarSign } from 'lucide-react';
 import { getCurrentUser, readJson, setCurrentUser, writeJson } from '../utils/storage.js';
 import {
   apiAddProfileChild,
@@ -51,6 +51,11 @@ function fileToDataUrl(file) {
 
 function scrollToProfileSection(id) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function isClassRegistrationApproved(registration) {
+  if (String(registration?.registrationType || '').toLowerCase() !== 'class') return true;
+  return /approved|confirmed/i.test(String(registration?.status || ''));
 }
 
 const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -277,6 +282,10 @@ export default function Profile() {
     if (payingRegistrationId) return;
     setPaymentError('');
     setPaymentMessage('');
+    if (!isClassRegistrationApproved(row)) {
+      setPaymentError('Class payment becomes available only after your Approved email confirmation.');
+      return;
+    }
     const amount = Number(row.amount || String(row.fee || '').replace(/[^\d.]/g, '') || 0);
     if (!amount || amount <= 0) {
       setPaymentError('This registration does not have a payment amount.');
@@ -525,14 +534,13 @@ export default function Profile() {
 
   return (
     <main className="member-profile-page">
+      <header className="profile-account-hero">
+        <div>
+          <h1>Manage your account</h1>
+          <p>Update your profile and account settings</p>
+        </div>
+      </header>
       <section className="member-profile-shell">
-        <header className="profile-account-hero">
-          <div>
-            <h1>Manage your account</h1>
-            <p>Update your profile and account settings</p>
-          </div>
-        </header>
-
         <nav className="profile-tab-strip" aria-label="Profile sections" role="tablist">
           <button className={activeProfileTab === 'profile' ? 'is-active' : ''} type="button" role="tab" aria-selected={activeProfileTab === 'profile'} onClick={() => setActiveProfileTab('profile')}><UserRound size={18} /> Profile information</button>
           <button className={activeProfileTab === 'security' ? 'is-active' : ''} type="button" role="tab" aria-selected={activeProfileTab === 'security'} onClick={() => setActiveProfileTab('security')}><Lock size={18} /> Account security</button>
@@ -580,8 +588,9 @@ export default function Profile() {
             <label>Description<textarea name="description" defaultValue={profile.description || ''} maxLength="500" /></label>
 
             <div className="profile-form-split">
-              <section>
-                <div className="profile-section-heading compact-heading"><span><MapPin size={18} /> Address</span></div>
+              <details className="profile-collapse" open>
+                <summary><span><MapPin size={18} /> Address</span></summary>
+                <div className="profile-collapse-body">
                 <div className="form-two">
                   <label>Address line1<input name="address1" defaultValue={profile.address1 || ''} /></label>
                   <label>Address line2<input name="address2" defaultValue={profile.address2 || ''} /></label>
@@ -591,23 +600,26 @@ export default function Profile() {
                   <label>State<input name="state" defaultValue={profile.state || ''} /></label>
                   <label>Zip code<input name="zipCode" defaultValue={profile.zipCode || ''} /></label>
                 </div>
-              </section>
+                </div>
+              </details>
 
-              <section>
-                <div className="profile-section-heading compact-heading"><span><UsersRound size={18} /> Spouse information</span></div>
+              <details className="profile-collapse" open>
+                <summary><span><UsersRound size={18} /> Spouse information</span></summary>
+                <div className="profile-collapse-body">
                 <div className="form-two">
                   <label>First name<input name="spouseFirstName" defaultValue={profile.spouseFirstName || ''} /></label>
                   <label>Last name<input name="spouseLastName" defaultValue={profile.spouseLastName || ''} /></label>
                 </div>
                 <label>Birth month and year<DatePicker name="spouseBirthDate" mode="month" defaultValue={profile.spouseBirthDate || ''} placeholder="Choose month and year" /></label>
-              </section>
+                </div>
+              </details>
             </div>
 
             {error && <p className="form-error">{error}</p>}
             {saved && <p className="success">Profile saved.</p>}
             <div className="profile-save-bar">
               <button className="button ghost" type="reset">Cancel</button>
-              <button className="button primary" type="submit" disabled={isPhotoUploading}>{isPhotoUploading ? <><Loader2 className="is-spinning" size={16} /> Uploading photo…</> : <><CheckCircle2 size={16} /> Save Profile</>}</button>
+              <button className="button primary" type="submit" disabled={isPhotoUploading}>{isPhotoUploading ? <><Loader2 className="is-spinning" size={16} /> Uploading photo…</> : <><CheckCircle2 size={16} /> Save Changes</>}</button>
             </div>
           </form>
 
@@ -631,7 +643,7 @@ export default function Profile() {
             </form>
             {childError && <p className="form-error">{childError}</p>}
             <div className="table-scroll">
-              <table>
+              <table className="profile-themed-table">
                 <thead><tr><th>First name</th><th>Last name</th><th>Gender</th><th>Date of birth</th><th>Action</th></tr></thead>
                 <tbody>
                   {children.length ? children.map((child) => (
@@ -745,11 +757,12 @@ export default function Profile() {
             {paymentError && <p className="form-error">{paymentError}</p>}
             {paymentMessage && <p className="success">{paymentMessage}</p>}
             <div className="table-scroll">
-              <table>
-                <thead><tr><th>{tr('Registered on')}</th><th>{tr('Program')}</th><th>{tr('Member')}</th><th>{tr('Status')}</th><th>{tr('Amount')}</th><th>{tr('Paid')}</th><th>{tr('Action')}</th></tr></thead>
+              <table className="profile-themed-table">
+                <thead><tr><th><CalendarDays size={16} />{tr('Registered on')}</th><th><GraduationCap size={16} />{tr('Program')}</th><th><UserRound size={16} />{tr('Member')}</th><th><CheckCircle2 size={16} />{tr('Status')}</th><th><BadgeDollarSign size={16} />{tr('Amount')}</th><th><CheckCircle2 size={16} />{tr('Paid')}</th><th>{tr('Action')}</th></tr></thead>
                 <tbody>
                   {registrations.length ? registrations.map((row) => {
                     const paid = row.paid || row.paymentReceived;
+                    const awaitingClassApproval = !isClassRegistrationApproved(row);
                     return (
                       <tr key={row.id || `${row.program}-${row.createdAt}`}>
                         <td>{row.createdAt || row.created_at || '-'}</td>
@@ -761,7 +774,9 @@ export default function Profile() {
                         <td>
                           <div className="admin-row-actions">
                             <button className="mini-action-link secondary" type="button" onClick={() => setSelectedRegistration(row)}>{tr('Details')}</button>
-                            {paid ? <span className="confirmed-badge">{tr('Confirmed')}</span> : (
+                            {paid ? <span className="confirmed-badge">{tr('Confirmed')}</span> : awaitingClassApproval ? (
+                              <span className="admin-status-pill is-warning">Awaiting approval</span>
+                            ) : (
                               <button className="mini-action-link success submit-with-loader" type="button" disabled={Boolean(payingRegistrationId)} onClick={() => startRegistrationPayment(row)}>
                                 {payingRegistrationId === String(row.id || 'payment') && <Loader2 className="spin-icon" size={14} aria-hidden="true" />}
                                 {payingRegistrationId === String(row.id || 'payment') ? tr('Opening payment...') : tr('Pay now')}
@@ -801,7 +816,10 @@ export default function Profile() {
               <span><strong>RSVP</strong>{typeof selectedRegistration.rsvp === 'string' ? selectedRegistration.rsvp || '-' : selectedRegistration.rsvp?.question || '-'}</span>
               <span><strong>Price option</strong>{selectedRegistration.priceSelection || '-'}</span>
             </div>
-            {!(selectedRegistration.paid || selectedRegistration.paymentReceived) && (
+            {!(selectedRegistration.paid || selectedRegistration.paymentReceived) && !isClassRegistrationApproved(selectedRegistration) && (
+              <p className="fine-print">Payment is enabled after the Approved email confirmation. Please email your preferred time slot to <a href="mailto:shaale@kannadabharati.org">shaale@kannadabharati.org</a> if you have not already done so.</p>
+            )}
+            {!(selectedRegistration.paid || selectedRegistration.paymentReceived) && isClassRegistrationApproved(selectedRegistration) && (
               <button className="button primary submit-with-loader" type="button" disabled={Boolean(payingRegistrationId)} onClick={() => startRegistrationPayment(selectedRegistration)}>
                 {payingRegistrationId === String(selectedRegistration.id || 'payment') && <Loader2 className="spin-icon" size={17} aria-hidden="true" />}
                 {payingRegistrationId === String(selectedRegistration.id || 'payment') ? tr('Opening payment...') : tr('Pay now')}

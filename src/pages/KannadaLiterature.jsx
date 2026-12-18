@@ -65,7 +65,7 @@ const recognitions = [
 
 export default function KannadaLiterature() {
   return (
-    <>
+    <main className="literature-page">
       <section className="literature-hero">
         <div>
           <p className="eyebrow">Kannada Literature</p>
@@ -170,6 +170,6 @@ export default function KannadaLiterature() {
           Reference: Kannada literature overview <ExternalLink size={15} />
         </a>
       </section>
-    </>
+    </main>
   );
 }

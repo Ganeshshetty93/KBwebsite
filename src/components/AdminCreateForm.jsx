@@ -147,7 +147,24 @@ export default function AdminCreateForm({ type, onCreated }) {
       heading: cleanText(formData.get('registrationHeading')) || 'Registration',
       instructions: cleanText(formData.get('registrationInstructions')),
       confirmationMessage: cleanText(formData.get('registrationConfirmation')),
-      paymentMessage: cleanText(formData.get('paymentMessage'))
+      paymentMessage: cleanText(formData.get('paymentMessage')),
+      eventDetails: {
+        kannadaTitle: cleanText(formData.get('kannadaTitle')),
+        subtitle: cleanText(formData.get('subtitle')),
+        posterEyebrow: cleanText(formData.get('posterEyebrow')),
+        venueLabel: cleanText(formData.get('venueLabel')),
+        venueAddress: cleanText(formData.get('venueAddress')),
+        eventTimeLabel: cleanText(formData.get('eventTimeLabel')),
+        agenda: cleanText(formData.get('agenda')),
+        lunchTime: cleanText(formData.get('lunchTime')),
+        mealDetails: cleanText(formData.get('mealDetails')),
+        culturalTime: cleanText(formData.get('culturalTime')),
+        culturalProgram: cleanText(formData.get('culturalProgram')),
+        organizer: cleanText(formData.get('organizer')),
+        registrationCta: cleanText(formData.get('registrationCta')) || 'Register now',
+        registrationUrl: cleanText(formData.get('registrationUrl')),
+        invitationMessage: cleanText(formData.get('invitationMessage'))
+      }
     } : null;
     const priceMenuItems = priceRows
       .map((row, index) => ({
@@ -275,6 +292,7 @@ export default function AdminCreateForm({ type, onCreated }) {
           teachers,
           rsvp,
           priceMenu,
+          registrationUrl: cleanText(formData.get('registrationUrl')),
           photo
         };
 
@@ -412,10 +430,6 @@ export default function AdminCreateForm({ type, onCreated }) {
         {isEvent && (
           <>
             <label>
-              Event image <small>(only jpg/jpeg/png files)</small>
-              <input name="photo" type="file" accept="image/png,image/jpeg" />
-            </label>
-            <label>
               URL key
               <input name="urlKey" required minLength="3" maxLength="80" placeholder="kb-ugadi-2027" />
             </label>
@@ -501,6 +515,32 @@ export default function AdminCreateForm({ type, onCreated }) {
           <label className="admin-checkbox"><input name="enableCheckIn" type="checkbox" /> Enable check-in</label>
           <label className="admin-checkbox"><input name="enableVolunteerDiscount" type="checkbox" /> Enable Volunteer discount</label>
         </div>
+      )}
+      {isEvent && (
+        <section className="admin-event-details-builder">
+          <div className="panel-mini-heading">
+            <span>Event poster & programme details</span>
+            <strong>Optional public information</strong>
+          </div>
+          <p className="admin-form-note">Add every detail needed for an event flyer: poster heading, date and time note, venue, food, cultural programme, invitation and registration link.</p>
+          <div className="admin-form-grid">
+            <label>Kannada / poster title<input name="kannadaTitle" maxLength="120" placeholder="ಮಕರ ಸಂಕ್ರಾಂತಿ ಹಾಗೂ ಭಾರತ ಗಣರಾಜ್ಯೋತ್ಸವ" /></label>
+            <label>Short event subtitle<input name="subtitle" maxLength="180" placeholder="Celebrating harvest, harmony and the spirit of India" /></label>
+            <label>Poster eyebrow / presenter<input name="posterEyebrow" maxLength="100" placeholder="Kannada Bharati presents" /></label>
+            <label>Venue label<input name="venueLabel" maxLength="120" placeholder="Bothell High School, WA" /></label>
+            <label>Venue address / directions<input name="venueAddress" maxLength="220" placeholder="18800 44th Ave W, Lynnwood, WA" /></label>
+            <label>Display time note<input name="eventTimeLabel" maxLength="100" placeholder="12:00 PM – 6:00 PM" /></label>
+            <label>Lunch time<input name="lunchTime" maxLength="80" placeholder="12:00 PM – 3:00 PM" /></label>
+            <label>Meal or food details<input name="mealDetails" maxLength="220" placeholder="Authentic South Indian banana leaf lunch" /></label>
+            <label>Cultural programme time<input name="culturalTime" maxLength="80" placeholder="3:00 PM – 6:00 PM" /></label>
+            <label>Cultural programme<input name="culturalProgram" maxLength="220" placeholder="Dance, singing, drama and more art forms" /></label>
+            <label>Organiser / contact<input name="organizer" maxLength="150" placeholder="Kannada Bharati Cultural Committee" /></label>
+            <label>Registration button text<input name="registrationCta" maxLength="48" defaultValue="Register now" placeholder="Register now" /></label>
+            <label>External registration link<input name="registrationUrl" type="url" maxLength="500" placeholder="https://..." /></label>
+          </div>
+          <label>Programme schedule / agenda<textarea name="agenda" rows="5" maxLength="1400" placeholder={'One line per activity, for example:\n12:00 PM – 3:00 PM | Authentic South Indian lunch\n3:00 PM – 6:00 PM | Cultural programme\n6:00 PM | Community celebration'} /></label>
+          <label>Invitation / flyer message<textarea name="invitationMessage" rows="3" maxLength="500" placeholder="Join us with your family and friends to celebrate our heritage, festivals and national pride!" /></label>
+        </section>
       )}
       {isEvent && (
         <div className="advanced-pricing-builder">

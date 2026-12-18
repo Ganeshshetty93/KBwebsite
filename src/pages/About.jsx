@@ -1,11 +1,31 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Award, ChevronLeft, ChevronRight, Gift, Globe2, HeartHandshake, Mail, Pause, Phone, Play, ShoppingCart, Sparkles, UsersRound, X } from 'lucide-react';
+import { Award, BookOpenCheck, ChevronLeft, ChevronRight, Gift, Globe2, HeartHandshake, Mail, Pause, Phone, Play, ShoppingCart, Sparkles, UsersRound, X } from 'lucide-react';
 import PageHeroCarousel from '../components/EventHeroCarousel.jsx';
 import ModalTitle from '../components/ModalTitle.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
-import { apiReadAboutContent } from '../utils/api.js';
+import { apiReadAboutContent, apiReadSiteSetting } from '../utils/api.js';
 import { defaultAboutContent, normalizeAboutContent } from '../utils/aboutContent.js';
+import { defaultPaataTeachers, normalizePaataTeachers } from '../utils/paataTeachers.js';
 import { readJson, writeJson } from '../utils/storage.js';
+
+const aboutPaataFaqs = [
+  {
+    q: 'What is Kannada Bharati [KB]?',
+    a: 'Kannada Bharati is a volunteer-led non-profit and a Washington Kannada Association (WAKA) serving Kannada families across the state. It promotes Karnataka’s cultural heritage through language classes, arts, dance, music, and community events.'
+  },
+  {
+    q: 'What is Kannada Academy?',
+    a: 'Kannada Academy is a non-profit organization dedicated to making Kannada an accessible, contemporary spoken language for everyday use.'
+  },
+  {
+    q: 'What is Kannada Bharati Paata Shaale?',
+    a: 'Kannada Bharati Paata Shaale teaches Kannada reading, writing, and speaking through structured lessons, weekly practice, homework support, and trained volunteer teachers.'
+  },
+  {
+    q: 'How does Paata Shaale work?',
+    a: 'Students learn through weekly online classes, Kannada Academy curriculum, guided homework, and assessments during the school year.'
+  }
+];
 
 const storyItems = [
   {
@@ -158,6 +178,8 @@ export default function About() {
   const { t, tr, language } = useLanguage();
   const [aboutContent, setAboutContent] = useState(() => normalizeAboutContent(readJson('kb-about-content', defaultAboutContent)));
   const [activeSection, setActiveSection] = useState('currentCommittee');
+  const [activeFaq, setActiveFaq] = useState(0);
+  const [paataTeachers, setPaataTeachers] = useState(() => normalizePaataTeachers(readJson('kb-paata-teachers', defaultPaataTeachers)));
   const [activeSponsor, setActiveSponsor] = useState(null);
   const [activeDetailTab, setActiveDetailTab] = useState('about');
   const committeeSlides = [...aboutContent.currentCommittee, ...defaultAboutContent.currentCommittee]
@@ -169,6 +191,7 @@ export default function About() {
   const committeeCount = committeeSlides.length;
   const sponsorCount = sponsorSlides.length;
   const pastCount = aboutContent.pastCommittees.length;
+  const teacherCount = paataTeachers.length;
   const sponsorBenefits = (sponsor) => String(sponsor.benefits || 'Community support|Cultural programs|Family connections')
     .split(/[|\n]/)
     .map((item) => item.trim())
@@ -201,8 +224,9 @@ export default function About() {
   const sectionTabs = useMemo(() => [
     { key: 'currentCommittee', label: tr('Current Committee'), count: committeeCount, icon: UsersRound },
     { key: 'sponsors', label: tr('Our Sponsors'), count: sponsorCount, icon: HeartHandshake },
-    { key: 'pastCommittees', label: tr('Past Committees'), count: pastCount, icon: Award }
-  ], [committeeCount, pastCount, sponsorCount, tr]);
+    { key: 'pastCommittees', label: tr('Past Committees'), count: pastCount, icon: Award },
+    { key: 'paataTeachers', label: 'Paata Shaale Teachers', count: teacherCount, icon: BookOpenCheck }
+  ], [committeeCount, pastCount, sponsorCount, teacherCount, tr]);
 
   useEffect(() => {
     let ignore = false;
@@ -217,6 +241,19 @@ export default function About() {
     return () => {
       ignore = true;
     };
+  }, []);
+
+  useEffect(() => {
+    let ignore = false;
+    apiReadSiteSetting('paata-teachers')
+      .then((rows) => {
+        if (ignore) return;
+        const normalized = normalizePaataTeachers(rows);
+        setPaataTeachers(normalized);
+        writeJson('kb-paata-teachers', normalized);
+      })
+      .catch(() => {});
+    return () => { ignore = true; };
   }, []);
 
   useEffect(() => {
@@ -251,6 +288,28 @@ export default function About() {
           <article>
             <h3>{t('community')}</h3>
             <p>Volunteer-led events create a shared place for celebration, service, and belonging.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="about-program-details" aria-labelledby="about-program-details-title">
+        <div className="about-program-details-copy">
+          <p className="eyebrow">Program details</p>
+          <h2 id="about-program-details-title">Built for families balancing weekends, school, and culture.</h2>
+          <p>Classes are one hour per week and supported by online homework, assessments, teacher communication, and Kannada Academy material.</p>
+        </div>
+        <div className="about-program-detail-list">
+          <article>
+            <h3>Class format</h3>
+            <p>Virtual Google Classroom with weekly Sunday sessions.</p>
+          </article>
+          <article>
+            <h3>Student support</h3>
+            <p>Homework and exams are completed online with teacher guidance.</p>
+          </article>
+          <article>
+            <h3>Credit support</h3>
+            <p>Advanced levels may support high-school credit pathways where applicable.</p>
           </article>
         </div>
       </section>
@@ -317,6 +376,35 @@ export default function About() {
                   <div className="committee-contact">
                     {member.email && <a href={`mailto:${member.email}`}><Mail size={15} /> {member.email}</a>}
                     {member.phone && <a href={`tel:${member.phone}`}><Phone size={15} /> {member.phone}</a>}
+                  </div>
+                </div>
+              </article>
+            )}
+          />
+        </div>}
+
+        {activeSection === 'paataTeachers' && <div id="paata-teachers" className="about-directory-block committee-showcase paata-teacher-showcase active-about-panel" role="tabpanel">
+          <div className="about-directory-title">
+            <span><BookOpenCheck size={18} /> Paata Shaale Teachers</span>
+            <strong>{teacherCount}</strong>
+          </div>
+          <AboutCoverFlow
+            className="is-committee"
+            label="Paata Shaale teachers"
+            items={paataTeachers}
+            renderItem={(teacher) => (
+              <article className="committee-card">
+                <div className="committee-photo">
+                  {teacher.photo ? <img src={teacher.photo} alt={teacher.name} /> : <BookOpenCheck size={34} />}
+                </div>
+                <div>
+                  <span>{teacher.level || 'Paata Shaale'}</span>
+                  <h3>{teacher.name || 'Paata Shaale Teacher'}</h3>
+                  <strong className="paata-cover-role">{teacher.role || 'Kannada instructor'}</strong>
+                  {teacher.bio && <p>{teacher.bio}</p>}
+                  <div className="committee-contact">
+                    {teacher.email && <a href={`mailto:${teacher.email}`}><Mail size={15} /> {teacher.email}</a>}
+                    {teacher.phone && <a href={`tel:${teacher.phone}`}><Phone size={15} /> {teacher.phone}</a>}
                   </div>
                 </div>
               </article>
@@ -409,6 +497,21 @@ export default function About() {
           ))}
           <div className="story-end">
             <span>Be part<br />of our<br />story.</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="about-paata-faq" aria-labelledby="about-paata-faq-title">
+        <div className="about-paata-faq-inner">
+          <p className="eyebrow">FAQ</p>
+          <h2 id="about-paata-faq-title">Frequently Asked Questions about<br />Kannada Bharati Paata Shaale</h2>
+          <div className="about-paata-faq-list">
+            {aboutPaataFaqs.map((item, index) => (
+              <details key={item.q} open={activeFaq === index} onToggle={(event) => event.currentTarget.open && setActiveFaq(index)}>
+                <summary><span>{activeFaq === index ? '⌄' : '›'}</span>{item.q}<b>{activeFaq === index ? '−' : '+'}</b></summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
